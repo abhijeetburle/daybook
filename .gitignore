@@ -10,3 +10,6 @@ daybook*.json
 # System files
 .DS_Store
 .claude/settings.local.json
+
+# Post drafts and media
+social/

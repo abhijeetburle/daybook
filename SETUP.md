@@ -6,22 +6,28 @@
 | `Code.gs` | The script that reads and writes your Google Drive. |
 | `shortcuts/` | Two iPhone shortcuts for Apple Health, and the script that built them. |
 
-You can open `app/index.html` on your Mac right now. The steps below add your phone, Drive and Apple Health.
+To look around first, download the repo and open `app/index.html` on your computer. The steps below add your phone, Google Drive and Apple Health. Each part works without the ones after it.
 
 ## 1. Put the app online (needed for the iPhone)
 
-An iPhone only installs web apps from an `https://` address. Any static host works, such as Netlify Drop, Cloudflare Pages or GitHub Pages.
+An iPhone only installs web apps from an `https://` address. GitHub Pages is free and needs nothing installed:
 
-**Upload only the `app` folder.** It has no personal data in it. Don't upload the whole project: `samples/` holds a card statement.
+1. Fork this repo.
+2. In your fork, open **Settings > Pages**. Under Branch, choose `main` and `/ (root)`, then **Save**.
+3. After a minute or two your copy is at `https://YOUR-NAME.github.io/daybook/app/`.
+
+Any other static host works too, such as Netlify Drop or Cloudflare Pages. There, upload just the `app` folder.
+
+What you log is saved in your browser, not in these files, so your copy of the site holds none of your data. **Never commit your real `KEY`, exported backups or statements to a public fork.**
 
 On the iPhone, open the address in Safari, then Share, **Add to Home Screen**. Always use that icon: the installed app and Safari keep separate data. Use the same address on your Mac.
 
-When the app changes, upload the `app` folder to the same address again. Your data stays on your devices.
+To get a newer version, use **Sync fork** on GitHub, or upload the `app` folder to the same address again. Your data stays on your devices.
 
 ## 2. Google Drive
 
 1. Go to script.google.com and create a project.
-2. Replace everything in the editor with `Code.gs`. Change `KEY` to a long passphrase of your own.
+2. Replace everything in the editor with `Code.gs`. Change `KEY` to a long passphrase of your own, there in the editor and not in your fork.
 3. **Deploy > New deployment > Web app**. Execute as **Me**, access **Anyone**. Approve Drive access.
 4. In Daybook, open Settings and paste the Web App URL and your key. Tap **Push to Drive**.
 5. Do the same on your other device, and turn on **Sync by itself** on both.
