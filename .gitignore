@@ -1,0 +1,12 @@
+# Private: bank and card statements, never commit
+samples/
+*.pdf
+
+# Exported personal data
+dashboard_*.json
+daybook*.json
+*.csv
+
+# System files
+.DS_Store
+.claude/settings.local.json
