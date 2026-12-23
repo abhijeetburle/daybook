@@ -35,3 +35,7 @@ Apple Health needs an iPhone. Everything else works in any modern browser.
 - Importing workouts needs the free Actions app, because Shortcuts can't read workouts by itself.
 - Amounts are in Indian rupees, with other currencies converted.
 - This is an early version. If a step doesn't work for you, please open an issue.
+
+## Licence
+
+[MIT](LICENSE). Use it, change it and share it.
