@@ -22,7 +22,7 @@ In your browser. If you turn on sync, it is also in your own Google Drive, throu
 
 1. **Put it online:** fork this repo and turn on GitHub Pages.
 2. **Install it:** open your address in Safari, then Share > Add to Home Screen.
-3. **Connect Google Drive:** paste `Code.gs` into Google Apps Script with a passphrase of your own.
+3. **Connect Google Drive:** paste `Code.gs` and `appsscript.json` into Google Apps Script, with a passphrase of your own. The script can only open files it created.
 4. **Connect Apple Health:** add the two Shortcuts from `shortcuts/`.
 
 **[SETUP.md](SETUP.md) has every step.** You can stop after step 2 and log things by hand.

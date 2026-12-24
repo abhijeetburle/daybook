@@ -3,7 +3,8 @@
 | File | What it is |
 |---|---|
 | `app/` | The app. `index.html` is all of it; the other four files make it installable and work offline. |
-| `Code.gs` | The script that reads and writes your Google Drive. |
+| `Code.gs` | The script that saves your data to your Google Drive. |
+| `appsscript.json` | The script's permissions. It limits the script to files it created itself. |
 | `shortcuts/` | Two iPhone shortcuts for Apple Health, and the script that built them. |
 
 To look around first, download the repo and open `app/index.html` on your computer. The steps below add your phone, Google Drive and Apple Health. Each part works without the ones after it.
@@ -28,13 +29,22 @@ To get a newer version, use **Sync fork** on GitHub, or upload the `app` folder 
 
 1. Go to script.google.com and create a project.
 2. Replace everything in the editor with `Code.gs`. Change `KEY` to a long passphrase of your own, there in the editor and not in your fork.
-3. **Deploy > New deployment > Web app**. Execute as **Me**, access **Anyone**. Approve Drive access.
-4. In Daybook, open Settings and paste the Web App URL and your key. Tap **Push to Drive**.
-5. Do the same on your other device, and turn on **Sync by itself** on both.
+3. Open **Project Settings** and turn on **Show "appsscript.json" manifest file in editor**. Back in the editor, open `appsscript.json` and replace everything in it with the one from this repo. Save both files.
+4. **Deploy > New deployment > Web app**. Execute as **Me**, access **Anyone**. Approve the permissions.
+5. In Daybook, open Settings and paste the Web App URL and your key. Tap **Push to Drive**.
+6. Do the same on your other device, and turn on **Sync by itself** on both.
 
 "Anyone" is needed so the phone can reach the script. Your key keeps other people out, so make it long and don't share it. If you edit the script later, use **Manage deployments > Edit > New version**, so the URL stays the same.
 
 Push merges what is already in Drive first, so one device can't wipe out the other's entries.
+
+**What the script can reach**
+
+- Google asks you to approve two things: files the script itself creates, and connecting to an outside service. It needs the second to read its own files back, and `appsscript.json` limits it to Google Drive's address.
+- It can't open anything else in your Drive. Don't skip step 3: that file is what sets the limit.
+- Your data is in two files in My Drive, `dashboard_backup.json` and `dashboard_health.json`. You can move them to a folder, but don't rename them.
+
+**If you set this up before 24 December 2026:** replace both files, then use **Manage deployments > Edit > New version** and approve the new permissions. Then push from each device. If Google doesn't let the script see the old files, it starts new ones.
 
 ## 3. Apple Health
 

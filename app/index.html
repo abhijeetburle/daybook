@@ -174,7 +174,7 @@ th,td{padding:8px 12px 8px 0;border-top:1px solid var(--line)} thead th{border-t
 dialog{border:0;border-radius:26px;background:var(--surface);color:var(--ink);padding:0;width:min(660px,calc(100vw - 24px));max-height:min(88dvh,900px);overflow:auto}
 dialog::backdrop{background:rgb(20 20 19/.55)}
 dialog>header{position:sticky;top:0;background:var(--surface);display:flex;align-items:center;padding:12px 12px 8px 20px;z-index:1} dialog h2{font-size:21px}
-dialog .body{padding:4px 20px 24px;display:grid;gap:28px} dialog section{display:grid;gap:12px} dialog h3{font-size:16px;font-weight:700}
+dialog .body{padding:4px 20px 24px;display:grid;gap:28px} dialog section{display:grid;gap:12px} dialog h3{font-size:16px;font-weight:700} dialog .body,dialog section{grid-template-columns:minmax(0,1fr)}
 pre{margin:0;background:var(--sunken);border:1px solid var(--line);border-radius:14px;padding:12px;overflow:auto;max-height:260px;font:12.5px/1.5 ui-monospace,Menlo,monospace}
 ol{margin:0;padding-left:22px;display:grid;gap:6px}
 #cardList li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)} #cardList li:first-child{border:0} #cardList .grow{flex:1;min-width:0} #cardList .t{font-weight:600}
@@ -367,8 +367,9 @@ ol{margin:0;padding-left:22px;display:grid;gap:6px}
       <label class="check"><input type="checkbox" id="gAuto"><span>Sync by itself when I open the app or change something</span></label>
       <p class="small muted" id="gStatus" role="status"></p>
       <details><summary>Set up Google Drive</summary>
-        <ol style="margin:10px 0"><li>Open script.google.com and create a new project.</li><li>Replace everything in Code.gs with the code below, and change KEY to a long passphrase of your own.</li><li>Choose Deploy, New deployment, Web app. Set Execute as to Me and Who has access to Anyone. The key is what keeps other people out.</li><li>Allow access to Drive, then paste the Web App URL and your key above.</li></ol>
-        <pre id="gsCode"></pre><div class="row" style="margin-top:10px"><button class="btn sm" id="copyGs">Copy code</button></div>
+        <ol style="margin:10px 0"><li>Open script.google.com and create a new project.</li><li>Replace everything in Code.gs with the code below, and change KEY to a long passphrase of your own.</li><li>In Project Settings, turn on Show "appsscript.json" manifest file in editor. Back in the editor, open appsscript.json and replace everything in it with the permissions below. Save both files.</li><li>Choose Deploy, New deployment, Web app. Set Execute as to Me and Who has access to Anyone. The key is what keeps other people out.</li><li>Approve the permissions, then paste the Web App URL and your key above. The script can only open files it created itself.</li></ol>
+        <p class="small muted" style="margin:0 0 6px">Code.gs</p><pre id="gsCode"></pre><div class="row" style="margin:10px 0 16px"><button class="btn sm" data-copy="gsCode">Copy code</button></div>
+        <p class="small muted" style="margin:0 0 6px">appsscript.json</p><pre id="gsPerms"></pre><div class="row" style="margin-top:10px"><button class="btn sm" data-copy="gsPerms">Copy permissions</button></div>
       </details>
     </section>
     <section><h3>Apple Health</h3>
@@ -390,11 +391,16 @@ ol{margin:0;padding-left:22px;display:grid;gap:6px}
 <script type="text/plain" id="gsSource">
 const KEY = 'change-me-to-a-long-passphrase';
 const BACKUP = 'dashboard_backup.json', HEALTH = 'dashboard_health.json';
-function file_(name) {
-  const found = DriveApp.getFilesByName(name);
-  return found.hasNext() ? found.next() : DriveApp.createFile(name, 'null', 'application/json');
+// appsscript.json limits this script to files it created itself, so it can't open anything else in your Drive.
+function find_(name) { return (Drive.Files.list({ q: `name = '${name}' and trashed = false`, orderBy: 'createdTime', fields: 'files(id)' }).files || [])[0]; }
+function read_(name) {
+  const file = find_(name), headers = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
+  return file ? JSON.parse(UrlFetchApp.fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, { headers }).getContentText('UTF-8') || 'null') : null;
 }
-function read_(name) { return JSON.parse(file_(name).getBlob().getDataAsString('UTF-8') || 'null'); }
+function write_(name, data) {
+  const file = find_(name), blob = Utilities.newBlob(JSON.stringify(data), 'application/json', name);
+  if (file) Drive.Files.update({}, file.id, blob); else Drive.Files.create({ name, mimeType: 'application/json' }, blob);
+}
 function reply_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function doGet(e) {
   if (e.parameter.key !== KEY) return reply_({ ok: false, error: 'Wrong access key' });
@@ -406,11 +412,26 @@ function doPost(e) {
   if (body.key !== KEY) return reply_({ ok: false, error: 'Wrong access key' });
   lock.waitLock(20000);
   try {
-    if (body.what !== 'health') file_(BACKUP).setContent(JSON.stringify(body.data));
-    else file_(HEALTH).setContent(JSON.stringify((read_(HEALTH) || [])
-      .concat({ ...body, key: undefined, at: Date.now() }).slice(-120)));
+    if (body.what !== 'health') write_(BACKUP, body.data);
+    else write_(HEALTH, (read_(HEALTH) || []).concat({ ...body, key: undefined, at: Date.now() }).slice(-120));
   } finally { lock.releaseLock(); }
   return reply_({ ok: true });
+}
+</script>
+<script type="text/plain" id="gsManifest">
+{
+  "timeZone": "Etc/UTC",
+  "runtimeVersion": "V8",
+  "exceptionLogging": "STACKDRIVER",
+  "dependencies": {
+    "enabledAdvancedServices": [{ "userSymbol": "Drive", "serviceId": "drive", "version": "v3" }]
+  },
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/drive.file",
+    "https://www.googleapis.com/auth/script.external_request"
+  ],
+  "urlFetchWhitelist": ["https://www.googleapis.com/drive/v3/files/"],
+  "webapp": { "executeAs": "USER_DEPLOYING", "access": "ANYONE_ANONYMOUS" }
 }
 </script>
 
@@ -870,8 +891,8 @@ $('#pushBtn').onclick=e=>busy(e.target,()=>push(false));$('#pullBtn').onclick=e=
 $('#exportBtn').onclick=()=>download(`daybook-${today()}.json`,JSON.stringify(S,null,1),'application/json');
 $('#importBtn').onclick=()=>$('#importFile').click();
 $('#importFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{choose(JSON.parse(await file.text()))}catch(x){toast(x instanceof SyntaxError?"That file isn't valid JSON.":x.message)}};
-$('#gsCode').textContent=$('#gsSource').textContent.trim();
-$('#copyGs').onclick=async()=>{try{await navigator.clipboard.writeText($('#gsCode').textContent);toast('Code copied')}catch(e){getSelection().selectAllChildren($('#gsCode'));toast('Press Copy to copy the selected code.')}};
+$('#gsCode').textContent=$('#gsSource').textContent.trim();$('#gsPerms').textContent=$('#gsManifest').textContent.trim();
+$$('[data-copy]').forEach(b=>b.onclick=async()=>{const el=$('#'+b.dataset.copy);try{await navigator.clipboard.writeText(el.textContent);toast('Copied')}catch(e){getSelection().selectAllChildren(el);toast('Press Copy to copy the selected text.')}});
 
 /* ---------- Start ---------- */
 addEventListener('storage',e=>{if(e.key===STORE){load();render();if(!formDirty)fillHealth()}});
