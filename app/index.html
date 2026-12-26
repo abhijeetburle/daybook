@@ -202,7 +202,7 @@ ol{margin:0;padding-left:22px;display:grid;gap:6px}
   #healthForm .fields{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (min-width:1080px){
-  .v-today .grid{grid-template-columns:repeat(3,minmax(0,1fr))} .charts{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .v-today .grid{grid-template-columns:repeat(3,minmax(0,1fr))} .v-today .grid:has(>#tSide[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))} .charts{grid-template-columns:repeat(3,minmax(0,1fr))}
   #v-habits .side{grid-template-columns:minmax(0,1fr) 370px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -237,7 +237,7 @@ ol{margin:0;padding-left:22px;display:grid;gap:6px}
   <div class="grid">
     <div class="stack"><div class="hero" id="tHero"></div><div class="rw" id="tWater" style="margin:0"></div></div>
     <div class="sec" id="tHabits"></div>
-    <div class="stack"><div class="panel streaks packs" id="tPacks" hidden></div><div class="sec" id="tCounters"></div><div class="panel streaks" id="tStreaks"></div></div>
+    <div class="stack" id="tSide"><div class="panel streaks packs" id="tPacks" hidden></div><div class="sec" id="tCounters"></div><div class="panel streaks" id="tStreaks"></div></div>
   </div>
   <div class="sec" style="margin-top:26px"><header><h2>Last 30 days</h2></header><div class="weave" id="weave"></div><p class="muted small" id="weaveRead" style="margin-top:8px"></p></div>
 </section>
@@ -734,12 +734,14 @@ function drawToday(){
   const h=H(day),st=h.steps||0,p=Math.min(1,st/10000),wm=workoutMin(day),v=(x,u,d=1)=>x===undefined?'–':num(x,d)+(u?' '+u:'');
   $('#tHero').innerHTML=`<div class="ring"><svg viewBox="0 0 92 92" role="img" aria-label="${Math.round(st/100)}% of 10,000 steps"><circle cx="46" cy="46" r="39" fill="none" stroke="#C4623F" stroke-width="10"/>${p?`<circle cx="46" cy="46" r="39" fill="none" stroke="#FAF9F5" stroke-width="10" stroke-linecap="round" stroke-dasharray="${245*p} 246" transform="rotate(-90 46 46)"/>`:''}<text x="46" y="52" text-anchor="middle" fill="#141413" style="font:700 18px var(--font)">${Math.round(st/100)}%</text></svg><div><div class="big">${h.steps===undefined?'–':num(st)}</div><div>${h.steps===undefined?'No steps yet for this day':st>=10000?'steps, goal reached':'steps of 10,000'}</div></div></div>
   <dl class="facts"><div><dt>Sleep</dt><dd>${v(h.sleep,'hrs')}</dd></div><div><dt>Weight</dt><dd>${v(h.weight,'kg')}</dd></div><div><dt>Workout</dt><dd>${wm?num(wm)+' min':'–'}</dd></div><div><dt>Energy</dt><dd>${h.energy?h.energy+' of 5':'–'}</dd></div></dl>`;
+  /* Water is quick to log here only while a habit tracks it. The Health tab can always log it. */
+  $('#tWater').hidden=!S.habits.some(x=>x.rule?.m==='water');
   $('#tWater').innerHTML=`<span class="grow"><span class="t">Water</span><br><span class="muted small">${h.water?num(h.water,2)+' L':'None yet'}</span></span><button class="btn sm" data-water="0.25">+250 ml</button><button class="btn sm" data-water="0.5">+500 ml</button>`;
   const hs=kind('tick'),cs=kind('count'),ss=kind('streak');
   $('#tHabits').innerHTML=`<header><h2>Habits</h2><span class="muted">${hs.length?`${hs.filter(x=>isDone(x,day)).length} of ${hs.length} done`:''}</span></header>${hs.map(habitRow).join('')||'<p class="empty">No daily habits yet. Add one in the Habits tab.</p>'}`;
-  const ps=kind('pack');$('#tPacks').hidden=!ps.length;$('#tPacks').innerHTML=`<header><h2>Sessions</h2></header>${ps.map(packRow).join('')}`;
-  $('#tCounters').innerHTML=`<header><h2>Counters</h2></header>${cs.map(c=>`<div class="rw"><span class="grow"><span class="t">${esc(c.name)}</span>${c.target?`<br><span class="muted small">${counterNote(c)}</span>`:''}</span>${counterKeys(c)}</div>`).join('')||'<p class="empty">No counters yet. Add one in the Habits tab.</p>'}`;
-  $('#tStreaks').innerHTML=`<header><span class="flame">${FLAME}</span><h2>Streaks</h2><span class="muted">days since</span></header>${ss.map(streakRow).join('')||'<p class="empty">No streaks yet. Add one in the Habits tab.</p>'}`;
+  const ps=kind('pack');$('#tPacks').hidden=!ps.length;$('#tCounters').hidden=!cs.length;$('#tStreaks').hidden=!ss.length;$('#tSide').hidden=!(ps.length||cs.length||ss.length);$('#tPacks').innerHTML=`<header><h2>Sessions</h2></header>${ps.map(packRow).join('')}`;
+  $('#tCounters').innerHTML=`<header><h2>Counters</h2></header>${cs.map(c=>`<div class="rw"><span class="grow"><span class="t">${esc(c.name)}</span>${c.target?`<br><span class="muted small">${counterNote(c)}</span>`:''}</span>${counterKeys(c)}</div>`).join('')}`;
+  $('#tStreaks').innerHTML=`<header><span class="flame">${FLAME}</span><h2>Streaks</h2><span class="muted">days since</span></header>${ss.map(streakRow).join('')}`;
   const days=lastDays(30);
   $('#weave').innerHTML=`<div class="names" aria-hidden="true"><span>Steps</span><span>Sleep</span><span>Habits</span></div><div class="cols">${days.map(d=>{const x=H(d),s=dayShare(d);
     return `<button data-pick="${d}" aria-pressed="${d===day}" aria-label="${esc(dayLine(d))}" title="${esc(dayLine(d))}"><i style="background:${shade('--clay',(x.steps||0)/10000)}"></i><i style="background:${shade('--blue',(x.sleep||0)/8)}"></i><i style="background:${shade('--green',s.of?s.done/s.of:0)}"></i></button>`}).join('')}</div><div class="ends"><span>${fmtDay(days[0])}</span><span>Today</span></div>`;
