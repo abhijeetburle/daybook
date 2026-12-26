@@ -118,6 +118,7 @@ button.rw:hover{border-color:var(--ink2)}
 .weave .cols button{border:0;background:none;padding:3px 0;display:grid;grid-template-rows:repeat(3,1fr);gap:3px;height:clamp(84px,11vw,112px);min-width:0;border-radius:6px}
 .weave i{display:block;border-radius:4px}
 .weave [aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.weave.solo .names,.weave.solo .cols button{grid-template-rows:1fr} .weave.solo .cols button{height:44px}
 .weave .ends{grid-column:2;display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);margin-top:4px}
 
 /* Streaks */
@@ -178,10 +179,10 @@ th,td{padding:8px 12px 8px 0;border-top:1px solid var(--line)} thead th{border-t
 dialog{border:0;border-radius:26px;background:var(--surface);color:var(--ink);padding:0;width:min(660px,calc(100vw - 24px));max-height:min(88dvh,900px);overflow:auto}
 dialog::backdrop{background:rgb(20 20 19/.55)}
 dialog>header{position:sticky;top:0;background:var(--surface);display:flex;align-items:center;padding:12px 12px 8px 20px;z-index:1} dialog h2{font-size:21px}
-dialog .body{padding:4px 20px 24px;display:grid;gap:28px} dialog section{display:grid;gap:12px} dialog h3{font-size:16px;font-weight:700} dialog .body,dialog section,.opt{grid-template-columns:minmax(0,1fr)} .opt{display:grid;gap:12px}
+dialog .body{padding:4px 20px 24px;display:grid;gap:28px} dialog section{display:grid;gap:12px} dialog h3{font-size:16px;font-weight:700} #advanced{border-top:1px solid var(--line);padding-top:16px} #advanced>summary h3{display:inline} #advanced>summary .small{display:block;margin-top:2px} #advanced>.opt{gap:28px;padding-top:18px}
+dialog .body,dialog section,.opt{grid-template-columns:minmax(0,1fr)} .opt{display:grid;gap:12px}
 pre{margin:0;background:var(--sunken);border:1px solid var(--line);border-radius:14px;padding:12px;overflow:auto;max-height:260px;font:12.5px/1.5 ui-monospace,Menlo,monospace}
 ol{margin:0;padding-left:22px;display:grid;gap:6px}
-#cardList li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)} #cardList li:first-child{border:0} #cardList .grow{flex:1;min-width:0} #cardList .t{font-weight:600}
 #toast{position:fixed;left:50%;translate:-50% 0;bottom:calc(var(--tabs) + 18px);background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 10px 8px 18px;min-height:48px;display:flex;align-items:center;gap:12px;z-index:30;width:max-content;max-width:calc(100vw - 32px);font-weight:500}
 #toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;min-height:36px;padding:0 8px} #toast span{padding-right:8px}
 
@@ -198,11 +199,11 @@ ol{margin:0;padding-left:22px;display:grid;gap:6px}
   body{padding-left:28px;padding-right:28px}
   .charts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .strip{grid-template-columns:repeat(30,1fr)}
-  .v-today .grid,.side{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .side{grid-template-columns:repeat(2,minmax(0,1fr))} .v-today .grid{grid-template-columns:repeat(var(--m,2),minmax(0,1fr))}
   #healthForm .fields{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (min-width:1080px){
-  .v-today .grid{grid-template-columns:repeat(3,minmax(0,1fr))} .v-today .grid:has(>#tSide[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))} .charts{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .v-today .grid{grid-template-columns:repeat(var(--n,3),minmax(0,1fr))} .charts{grid-template-columns:repeat(3,minmax(0,1fr))}
   #v-habits .side{grid-template-columns:minmax(0,1fr) 370px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -234,8 +235,8 @@ ol{margin:0;padding-left:22px;display:grid;gap:6px}
 
 <main>
 <section class="v-today" id="v-today">
-  <div class="grid">
-    <div class="stack"><div class="hero" id="tHero"></div><div class="rw" id="tWater" style="margin:0"></div></div>
+  <div class="grid" id="tGrid">
+    <div class="stack" id="tMain"><div class="hero" id="tHero"></div><div class="rw" id="tWater" style="margin:0"></div></div>
     <div class="sec" id="tHabits"></div>
     <div class="stack" id="tSide"><div class="panel streaks packs" id="tPacks" hidden></div><div class="sec" id="tCounters"></div><div class="panel streaks" id="tStreaks"></div></div>
   </div>
@@ -362,12 +363,19 @@ ol{margin:0;padding-left:22px;display:grid;gap:6px}
 <dialog id="settings" aria-labelledby="setTitle">
   <header><h2 id="setTitle">Settings</h2><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
   <div class="body">
+    <section><h3>What you track</h3>
+      <p class="muted">Habits are always on. Add the tabs you want. Turning one off hides it and keeps its data.</p>
+      <label class="check"><input type="checkbox" data-tab="health"><span>Health: steps, sleep, weight, workouts</span></label>
+      <label class="check"><input type="checkbox" data-tab="money"><span>Money: income, expense, investment</span></label>
+      <label class="check"><input type="checkbox" data-tab="travel"><span>Travel: trips and places</span></label>
+    </section>
     <section><h3>Backup</h3>
       <p class="muted">There's nothing to set up. Everything is saved on this device as you go, so save a copy somewhere else now and then.</p>
       <div class="row"><button class="btn main" id="exportBtn">Save a backup</button><button class="btn" id="importBtn">Restore a backup</button><button class="btn" id="csvBtn2">Export finance CSV</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
       <p class="small muted">To keep it in iCloud on an iPhone, tap Save a backup, then Save to Files, and pick iCloud Drive.</p>
       <p class="small muted" id="bStatus" role="status"></p>
     </section>
+    <details id="advanced"><summary><h3>Advanced settings</h3><span class="small muted">Google Drive sync and Apple Health</span></summary><div class="opt">
     <section><h3>Google Drive</h3>
       <p class="muted">Optional. Keeps your phone and Mac in step through your own Drive. It takes a few minutes to set up.</p>
       <label class="check"><input type="checkbox" id="gOn"><span>Use Google Drive</span></label>
@@ -394,7 +402,7 @@ ol{margin:0;padding-left:22px;display:grid;gap:6px}
       <p class="small muted" id="hStatus" role="status"></p>
       </div>
     </section>
-    <section><h3>Cards for foreign spending</h3><p class="muted">The markup is added when you pay in another currency.</p><ul class="list" id="cardList"></ul></section>
+    </div></details>
   </div>
 </dialog>
 
@@ -717,13 +725,19 @@ function svgH(o){const m=Math.max(...o.values),rh=28;let s='';o.values.forEach((
 
 /* ---------- Drawing the page ---------- */
 const VIEWS=['today','health','habits','money','travel'];
+/* Health, Money and Travel are off until someone turns them on, or already has data there, such as after restoring a backup. Water alone doesn't count: it belongs to the water habit. */
+const HAS={health:()=>C.healthOn||Object.values(S.health).some(h=>h.workouts.length||['weight','sleep','steps','energy'].some(f=>h[f]!==undefined)),money:()=>S.entries.length>0,travel:()=>S.trips.length>0};
+const shows=v=>!HAS[v]||!!C.tabs?.[v];
+function checkTabs(){let found=false;for(const v in HAS)if(C.tabs?.[v]===undefined&&HAS[v]()){(C.tabs??={})[v]=true;found=true}if(found)saveConf();
+  if(!shows(view)){view='today';try{history.replaceState(null,'','#today')}catch(e){}}}
 const svg=p=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const TICK=`<span class="tick">${svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>')}</span>`;
 const X_ICON=svg('<path d="M6 6l12 12M18 6 6 18"/>'),PEN=svg('<path d="M4 20l1-4L16.5 4.5l3 3L8 19z"/>'),REDO=svg('<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5L4 9m0-5v5h5"/>'),FLAME=svg('<path d="M12 3c.6 3.4 5.5 5.4 5.5 11a5.5 5.5 0 0 1-11 0c0-2 .9-3.500 2-4.500.2 1.600.9 2.500 2 2.700C10.200 9 10.400 5.500 12 3z"/>');
 const shade=(c,p)=>p<=0?'var(--cell)':`color-mix(in srgb,var(${c}) ${Math.round(25+75*Math.min(1,p))}%,var(--cell))`;
 function render(){
+  checkTabs();
   for(const v of VIEWS)$('#v-'+v).hidden=v!==view;
-  $$('.tabs button').forEach(b=>b.dataset.go===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $$('.tabs button').forEach(b=>b.hidden=!shows(b.dataset.go));$$('.tabs button').forEach(b=>b.dataset.go===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   $('#dayBar').hidden=!['today','habits'].includes(view);$('#habitAdd').hidden=view!=='habits';$('#dayBar').classList.toggle('tight',view==='habits'&&day!==today());
   $('#dayTitle').textContent=toDate(day).toLocaleDateString('en-IN',{weekday:innerWidth<760?'short':'long',day:'numeric',month:innerWidth<760&&(view==='habits'||day!==today())?'short':'long'});
   $$('.backToday').forEach(b=>b.hidden=day===today());$$('.nextDay').forEach(b=>b.style.visibility=day===today()?'hidden':'');
@@ -745,20 +759,22 @@ function drawToday(){
   const h=H(day),st=h.steps||0,p=Math.min(1,st/10000),wm=workoutMin(day),v=(x,u,d=1)=>x===undefined?'–':num(x,d)+(u?' '+u:'');
   $('#tHero').innerHTML=`<div class="ring"><svg viewBox="0 0 92 92" role="img" aria-label="${Math.round(st/100)}% of 10,000 steps"><circle cx="46" cy="46" r="39" fill="none" stroke="#C4623F" stroke-width="10"/>${p?`<circle cx="46" cy="46" r="39" fill="none" stroke="#FAF9F5" stroke-width="10" stroke-linecap="round" stroke-dasharray="${245*p} 246" transform="rotate(-90 46 46)"/>`:''}<text x="46" y="52" text-anchor="middle" fill="#141413" style="font:700 18px var(--font)">${Math.round(st/100)}%</text></svg><div><div class="big">${h.steps===undefined?'–':num(st)}</div><div>${h.steps===undefined?'No steps yet for this day':st>=10000?'steps, goal reached':'steps of 10,000'}</div></div></div>
   <dl class="facts"><div><dt>Sleep</dt><dd>${v(h.sleep,'hrs')}</dd></div><div><dt>Weight</dt><dd>${v(h.weight,'kg')}</dd></div><div><dt>Workout</dt><dd>${wm?num(wm)+' min':'–'}</dd></div><div><dt>Energy</dt><dd>${h.energy?h.energy+' of 5':'–'}</dd></div></dl>`;
-  /* Water is quick to log here only while a habit tracks it. The Health tab can always log it. */
+  /* Water is quick to log here only while a habit tracks it. */
   $('#tWater').hidden=!S.habits.some(x=>x.rule?.m==='water');
   $('#tWater').innerHTML=`<span class="grow"><span class="t">Water</span><br><span class="muted small">${h.water?num(h.water,2)+' L':'None yet'}</span></span><button class="btn sm" data-water="0.25">+250 ml</button><button class="btn sm" data-water="0.5">+500 ml</button>`;
   const hs=kind('tick'),cs=kind('count'),ss=kind('streak');
   $('#tHabits').innerHTML=`<header><h2>Habits</h2><span class="muted">${hs.length?`${hs.filter(x=>isDone(x,day)).length} of ${hs.length} done`:''}</span></header>${hs.map(habitRow).join('')||'<p class="empty">No daily habits yet. Add one in the Habits tab.</p>'}`;
-  const ps=kind('pack');$('#tPacks').hidden=!ps.length;$('#tCounters').hidden=!cs.length;$('#tStreaks').hidden=!ss.length;$('#tSide').hidden=!(ps.length||cs.length||ss.length);$('#tPacks').innerHTML=`<header><h2>Sessions</h2></header>${ps.map(packRow).join('')}`;
+  const ps=kind('pack');$('#tPacks').hidden=!ps.length;$('#tCounters').hidden=!cs.length;$('#tStreaks').hidden=!ss.length;$('#tSide').hidden=!(ps.length||cs.length||ss.length);
+  $('#tHero').hidden=!shows('health');$('#tMain').hidden=$('#tHero').hidden&&$('#tWater').hidden;{const n=[...$('#tGrid').children].filter(x=>!x.hidden).length;$('#tGrid').style.cssText=`--n:${n};--m:${Math.min(2,n)}`}$('#tPacks').innerHTML=`<header><h2>Sessions</h2></header>${ps.map(packRow).join('')}`;
   $('#tCounters').innerHTML=`<header><h2>Counters</h2></header>${cs.map(c=>`<div class="rw"><span class="grow"><span class="t">${esc(c.name)}</span>${c.target?`<br><span class="muted small">${counterNote(c)}</span>`:''}</span>${counterKeys(c)}</div>`).join('')}`;
   $('#tStreaks').innerHTML=`<header><span class="flame">${FLAME}</span><h2>Streaks</h2><span class="muted">days since</span></header>${ss.map(streakRow).join('')}`;
   const days=lastDays(30);
-  $('#weave').innerHTML=`<div class="names" aria-hidden="true"><span>Steps</span><span>Sleep</span><span>Habits</span></div><div class="cols">${days.map(d=>{const x=H(d),s=dayShare(d);
-    return `<button data-pick="${d}" aria-pressed="${d===day}" aria-label="${esc(dayLine(d))}" title="${esc(dayLine(d))}"><i style="background:${shade('--clay',(x.steps||0)/10000)}"></i><i style="background:${shade('--blue',(x.sleep||0)/8)}"></i><i style="background:${shade('--green',s.of?s.done/s.of:0)}"></i></button>`}).join('')}</div><div class="ends"><span>${fmtDay(days[0])}</span><span>Today</span></div>`;
+  const hh=shows('health');$('#weave').classList.toggle('solo',!hh);
+  $('#weave').innerHTML=`<div class="names" aria-hidden="true">${hh?'<span>Steps</span><span>Sleep</span>':''}<span>Habits</span></div><div class="cols">${days.map(d=>{const x=H(d),s=dayShare(d);
+    return `<button data-pick="${d}" aria-pressed="${d===day}" aria-label="${esc(dayLine(d))}" title="${esc(dayLine(d))}">${hh?`<i style="background:${shade('--clay',(x.steps||0)/10000)}"></i><i style="background:${shade('--blue',(x.sleep||0)/8)}"></i>`:''}<i style="background:${shade('--green',s.of?s.done/s.of:0)}"></i></button>`}).join('')}</div><div class="ends"><span>${fmtDay(days[0])}</span><span>Today</span></div>`;
   $('#weaveRead').textContent=dayLine(day);
 }
-function dayLine(d){const h=H(d),s=dayShare(d),p=[];if(h.steps!==undefined)p.push(`${num(h.steps)} steps`);if(h.sleep!==undefined)p.push(`${num(h.sleep,1)} hrs sleep`);if(s.of)p.push(`${s.done} of ${plural(s.of,'habit')}`);return `${d===today()?'Today':fmtDay(d)}: ${p.join(', ')||'nothing logged'}`}
+function dayLine(d){const h=H(d),s=dayShare(d),p=[],hh=shows('health');if(hh&&h.steps!==undefined)p.push(`${num(h.steps)} steps`);if(hh&&h.sleep!==undefined)p.push(`${num(h.sleep,1)} hrs sleep`);if(s.of)p.push(`${s.done} of ${plural(s.of,'habit')}`);return `${d===today()?'Today':fmtDay(d)}: ${p.join(', ')||'nothing logged'}`}
 function drawHealth(){
   const h=H(day),syn=FIELDS.filter(f=>h.src[f]==='sync');
   $('#logDay').textContent=day===today()?'Today':fmtDay(day,{weekday:'short',day:'numeric',month:'short'});
@@ -792,7 +808,7 @@ function drawHabits(){
   const days=lastDays(30),lead=(toDate(days[0]).getDay()+6)%7,tools=(h,extra='')=>`${extra}<button class="icon" data-edith="${esc(h.id)}" aria-label="Edit ${esc(h.name)}">${PEN}</button><button class="icon" data-delh="${esc(h.id)}" aria-label="Remove ${esc(h.name)}">${X_ICON}</button>`;
   $('#habitCal').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span>${x}</span>`).join('')+'<span></span>'.repeat(lead)+days.map(d=>{const s=dayShare(d),p=s.of?s.done/s.of:0;return `<button data-pick="${d}" aria-pressed="${d===day}" aria-label="${esc(fmtDay(d))}: ${s.done} of ${s.of} habits" style="background:${shade('--green',p)};${p>.55?'color:#141413':''}">${+d.slice(8)}</button>`}).join('');
   const ticks=kind('tick').map(h=>{const s=streaks(h),r=h.rule,by=r?({steps:`${num(r.t)} steps`,stepsw:`${num(r.t)} steps or a workout`,water:`${num(r.t,2)} L of water`,sleep:`${num(r.t,1)} hrs of sleep`,workout:`${num(r.t)} workout minutes`})[r.m]:'';
-    return `<div class="hcard"><div class="l"><button class="habit" data-habit="${esc(h.id)}" data-d="${day}" aria-pressed="${isDone(h,day)}">${TICK}<span><span class="t">${esc(h.name)}</span><br><span class="small muted">${s.cur?plural(s.cur,'day')+' in a row':'No run yet'}${s.best?`, best ${num(s.best)}`:''}${by?`. Ticks itself at ${by}`:''}</span></span></button>${tools(h)}</div>
+    return `<div class="hcard"><div class="l"><button class="habit" data-habit="${esc(h.id)}" data-d="${day}" aria-pressed="${isDone(h,day)}">${TICK}<span><span class="t">${esc(h.name)}</span><br><span class="small muted">${s.cur?plural(s.cur,'day')+' in a row':'No run yet'}${s.best?`, best ${num(s.best)}`:''}${by&&(r.m==='water'||shows('health'))?`. Ticks itself at ${by}`:''}</span></span></button>${tools(h)}</div>
     <div class="strip">${days.map(d=>`<button class="${isDone(h,d)?'on':''}" data-habit="${esc(h.id)}" data-d="${d}" aria-pressed="${isDone(h,d)}" aria-label="${esc(h.name)}, ${fmtDay(d)}" title="${fmtDay(d)}"></button>`).join('')}</div></div>`}).join('');
   const counts=kind('count').map(h=>{const v=days.map(d=>countOn(h,d)),top=Math.max(1,h.target||0,...v),used=v.filter(Boolean);
     return `<div class="hcard"><div class="l"><span style="flex:1;min-width:0"><span class="t" style="font-weight:600">${esc(h.name)}</span><br><span class="small muted">${[counterNote(h),used.length?`Average ${num(used.reduce((a,b)=>a+b,0)/used.length,1)} on days you count`:''].filter(Boolean).join('. ')||'Tap + each time'}</span></span>${tools(h)}</div><div class="l" style="gap:10px;margin-top:6px">${counterKeys(h)}<span class="muted small">${day===today()?'today':fmtDay(day)}</span></div>
@@ -813,11 +829,11 @@ function drawTravel(){
   $('#tripList').innerHTML=others.length?`<header><h2>Other trips</h2></header>${others.map(x=>`<button class="rw" data-trip="${esc(x.id)}"><span class="dot" style="background:var(--blue)">${svg('<path d="M12 21s-6.500-6-6.500-11a6.500 6.500 0 0 1 13 0c0 5-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/>')}</span><span class="grow"><span class="t">${esc(x.name)}</span><br><span class="small muted">${span(x)}</span></span><span class="muted small" style="padding-right:6px">${x.places.length?plural(x.places.length,'place'):''}</span></button>`).join('')}`:'';
 }
 function drawSettings(){
+  $$('[data-tab]').forEach(x=>x.checked=shows(x.dataset.tab));$('#csvBtn2').hidden=!shows('money');
   $('#gOn').checked=C.driveOn;$('#gBox').hidden=!C.driveOn;$('#hOn').checked=C.healthOn;$('#hBox').hidden=!C.healthOn;
   if(C.healthOn&&!C.url)$('#hStatus').textContent='Set up Google Drive above first.';else if($('#hStatus').textContent.startsWith('Set up'))$('#hStatus').textContent='';
   $('#bStatus').textContent=C.backupAt?`Last backup ${new Date(C.backupAt).toLocaleDateString('en-IN',{dateStyle:'medium'})}`:'No backup saved yet';
-  $('#gUrl').value=C.url||'';$('#gKey').value=C.key||'';$('#gAuto').checked=!!C.auto;$('#gStatus').textContent=C.syncedAt?`Last synced ${new Date(C.syncedAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}`:'';drawCards()}
-function drawCards(){$('#cardList').innerHTML=S.cards.map(c=>`<li><span class="grow"><span class="t">${esc(c.name)}</span><br><span class="small muted">${esc(c.method)}</span></span><label class="f" style="width:96px">Markup %<input type="number" inputmode="decimal" step="any" min="0" value="${c.markup}" data-cardmk="${esc(c.id)}"></label><button class="icon" data-delc="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">${X_ICON}</button></li>`).join('')}
+  $('#gUrl').value=C.url||'';$('#gKey').value=C.key||'';$('#gAuto').checked=!!C.auto;$('#gStatus').textContent=C.syncedAt?`Last synced ${new Date(C.syncedAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}`:''}
 
 /* ---------- Files ---------- */
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
@@ -870,7 +886,6 @@ document.addEventListener('click',e=>{
   else if(d.del){if(editing===d.del)closeForm('money');remove('entries',d.del,'Entry deleted')}
   else if(d.delh){if(habitEditing===d.delh)closeForm('habit');remove('habits',d.delh,'Removed')}
   else if(d.edith)editHabit(d.edith);
-  else if(d.delc){const c=S.cards.find(x=>x.id===d.delc);if(S.cards.length<2){toast('Keep at least one card or account.');return}S.cards=S.cards.filter(x=>x!==c);S.deleted[c.id]=Date.now();save();drawCards();if(!editing)resetMoney()}
   else if(d.delw){const h=hDay(day),w=h.workouts.find(x=>x.id===d.delw);h.workouts=h.workouts.filter(x=>x!==w);S.deleted[w.id]=Date.now();const on=day;save();toast('Workout removed',()=>{delete S.deleted[w.id];hDay(on).workouts.push(w);save()})}
   else if(d.trip){tripId=d.trip;closeForm('place');render();scrollTo(0,0)}
   else if(d.editt)showTripForm(S.trips.find(t=>t.id===d.editt));
@@ -909,7 +924,7 @@ f.addEventListener('submit',e=>{e.preventDefault();const fx=fxOn(),cur=formCur()
 $('#mfCancel').onclick=()=>closeForm('money');$('#csvBtn2').onclick=saveCsv;
 
 const hb=$('#habitForm'),KIND={tick:['Something you do once a day.','Meditate 10m','Add habit'],count:['Something you do several times a day. Tap + each time.','Cups of coffee','Add counter'],streak:['Counts the days since you gave something up. Reset it if you slip.','No sugar on weekdays','Start streak'],pack:['A set number of sessions, such as a paid pack or a goal with a reward. Tap + after each one.','Trainer sessions','Add sessions']};
-function habitFields(preset){const k=hb.elements.kind.value,m=hb.metric.value;$$('#habitForm [data-for]').forEach(x=>x.hidden=!x.dataset.for.split(' ').includes(k));$('#hfReward').hidden=!(k==='pack'&&hb.elements.dir.value==='up');$('#hfSinceL').textContent=k==='pack'?'Start date, such as the day you paid':'Counting since';hb.target.required=k==='pack';hb.target.min=k==='pack'?1:0;hb.target.step=k==='pack'?1:'any';$('#hfTarget').hidden=!(k==='count'||k==='pack'||(k==='tick'&&m));$('#hfTargetL').textContent=k==='count'?'Daily target (optional)':k==='pack'?'How many sessions':'When it reaches';
+function habitFields(preset){for(const o of hb.metric.options)o.hidden=o.disabled=!shows('health')&&!['','water'].includes(o.value);const k=hb.elements.kind.value,m=hb.metric.value;$$('#habitForm [data-for]').forEach(x=>x.hidden=!x.dataset.for.split(' ').includes(k));$('#hfReward').hidden=!(k==='pack'&&hb.elements.dir.value==='up');$('#hfSinceL').textContent=k==='pack'?'Start date, such as the day you paid':'Counting since';hb.target.required=k==='pack';hb.target.min=k==='pack'?1:0;hb.target.step=k==='pack'?1:'any';$('#hfTarget').hidden=!(k==='count'||k==='pack'||(k==='tick'&&m));$('#hfTargetL').textContent=k==='count'?'Daily target (optional)':k==='pack'?'How many sessions':'When it reaches';
   if(preset)hb.target.value=k==='tick'&&m?{steps:10000,stepsw:10000,water:2.5,sleep:7,workout:30}[m]:'';
   $('#hfHelp').textContent=KIND[k][0];hb.elements.name.placeholder=KIND[k][1];if(!habitEditing)$('#hfSave').textContent=KIND[k][2]}
 hb.addEventListener('change',e=>{if(e.target.name==='kind'||e.target===hb.metric)habitFields(true);else if(e.target.name==='dir')habitFields()});
@@ -929,10 +944,10 @@ $('#pfCancel').onclick=()=>closeForm('place');
 pf.onsubmit=e=>{e.preventDefault();const t=openTrip(),name=pf.place.value.trim();if(!t||!name)return;const v={name,date:pf.date.value,note:pf.note.value.trim(),updatedAt:Date.now()},old=t.places.find(p=>p.id===placeEditing);if(old)Object.assign(old,v);else t.places.push({id:uid(),...v});tripId=t.id;closeForm('place');save();toast(old?'Changes saved':`${name} added`)};
 
 $('#settingsBtn').onclick=()=>{drawSettings();$('#settings').showModal()};
-$('#settings').addEventListener('change',e=>{const t=e.target;if(t.dataset.cardmk){const c=S.cards.find(x=>x.id===t.dataset.cardmk);c.markup=nOr(t.value,0);c.updatedAt=Date.now();save();if(!editing){presetCard();preview()}}
+$('#settings').addEventListener('change',e=>{const t=e.target;if(t.dataset.tab){(C.tabs??={})[t.dataset.tab]=t.checked;if(t.dataset.tab==='health'&&!t.checked)C.healthOn=false;saveConf();render();drawSettings()}
   if(t.id==='gUrl'){const u=t.value.trim();if(u!==C.url)C.healthSince=0;C.url=u;saveConf()}if(t.id==='gKey'){C.key=t.value;saveConf()}
   if(t.id==='gOn'){C.driveOn=t.checked;if(!C.driveOn){C.healthOn=false;clearTimeout(autoTimer)}saveConf();drawSettings();onOpen()}
-  if(t.id==='hOn'){C.healthOn=t.checked;if(C.healthOn)C.driveOn=true;saveConf();drawSettings();onOpen()}if(t.id==='gAuto'){C.auto=t.checked;saveConf();if(C.auto)push(false)}});
+  if(t.id==='hOn'){C.healthOn=t.checked;if(C.healthOn){C.driveOn=true;(C.tabs??={}).health=true}saveConf();render();drawSettings();onOpen()}if(t.id==='gAuto'){C.auto=t.checked;saveConf();if(C.auto)push(false)}});
 async function busy(b,fn){b.disabled=true;try{await fn()}finally{b.disabled=false}}
 $('#pushBtn').onclick=e=>busy(e.target,()=>push(false));$('#pullBtn').onclick=e=>busy(e.target,pull);$('#healthPull').onclick=e=>busy(e.target,()=>pullHealth(false));
 /* Phones get the share sheet, which can save to iCloud Drive. Everything else downloads the file. */

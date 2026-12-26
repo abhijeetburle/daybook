@@ -24,7 +24,7 @@ On your device. You can save a backup file whenever you like, for example to iCl
 1. **Put it online:** fork this repo and turn on GitHub Pages.
 2. **Install it:** open your address in Safari, then Share > Add to Home Screen.
 
-That's all it needs. Two extras are off until you turn them on in Settings:
+That's all it needs. Daybook starts with habits only, and you can turn on Health, Money and Travel in Settings. Two extras are off too, under Advanced settings:
 
 - **Google Drive:** keeps your devices in step.
 - **Apple Health:** fills in your steps, sleep, weight and workouts. It needs Google Drive.

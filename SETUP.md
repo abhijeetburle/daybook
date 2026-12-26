@@ -9,7 +9,7 @@
 | 3. Google Drive sync | Only to keep two devices in step |
 | 4. Apple Health | Only to have steps, sleep, weight and workouts filled in for you |
 
-Steps 3 and 4 are off until you turn them on in Daybook's Settings.
+Steps 3 and 4 are off until you turn them on, in Settings under **Advanced settings**.
 
 To look around first, download the repo and open `app/index.html` on your computer.
 
@@ -27,7 +27,7 @@ What you log is saved in your browser, not in these files, so your copy of the s
 
 On the iPhone, open the address in Safari, then Share, **Add to Home Screen**. Always use that icon: the installed app and Safari keep separate data, and Safari can clear a website's data if you don't open it for a week.
 
-That's the whole setup. You can start logging.
+That's the whole setup. Daybook starts with habits only. To add the Health, Money or Travel tab, turn it on in Settings.
 
 To get a newer version, use **Sync fork** on GitHub, or upload the `app` folder to the same address again. Your data stays on your devices.
 
@@ -44,7 +44,7 @@ This isn't automatic, because a web app can't write to iCloud by itself. For aut
 
 ## 3. Google Drive (optional)
 
-First, in Daybook's Settings, turn on **Use Google Drive**. The two files to copy are there too.
+First, in Daybook, open Settings, then **Advanced settings**, and turn on **Use Google Drive**. The two files to copy are there too.
 
 1. Go to script.google.com and create a project.
 2. Replace everything in the editor with `Code.gs`. Change `KEY` to a long passphrase of your own, there in the editor and not in your fork.
@@ -67,7 +67,7 @@ Push merges what is already in Drive first, so one device can't wipe out the oth
 
 ## 4. Apple Health (optional)
 
-Do step 3 first, then turn on **Use Apple Health** in Settings. It needs Google Drive: the shortcuts save to your Drive, and Daybook picks the data up when you open it.
+Do step 3 first, then turn on **Use Apple Health** under **Advanced settings**. It needs Google Drive: the shortcuts save to your Drive, and Daybook picks the data up when you open it.
 
 **Get your watch's data into Apple Health**
 
@@ -106,7 +106,7 @@ Avoid the Time of Day trigger. iOS locks Health data while the phone is locked, 
 
 - **"No health samples found":** Apple Health has none of that kind. If you never record weight, delete the Weight part at the end of the shortcut.
 - **"Daybook didn't save your health data":** the URL or key in the shortcut is wrong.
-- **Shortcut worked but nothing shows:** open Settings in Daybook and tap **Check for health data**.
+- **Shortcut worked but nothing shows:** in Daybook, open Settings, then **Advanced settings**, and tap **Check for health data**.
 
 ## What the files are
 
