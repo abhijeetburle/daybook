@@ -12,6 +12,7 @@ A small personal tracker for health, habits, streaks, money and travel. It is on
 - **Habits:** daily ticks, and some can tick themselves, such as "10k steps or a workout".
 - **Counters:** count anything you do more than once a day, with an optional target.
 - **Streaks:** days since you gave something up, with milestones. One tap if you slip.
+- **Sessions:** a set number that counts down to 0, such as 40 paid trainer sessions, or up to a goal with a reward. One tap starts the next round.
 - **Money and travel:** income, expense and investment, with savings as the rest. Trips with the places you visited.
 
 ## Where your data lives
