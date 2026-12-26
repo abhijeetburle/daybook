@@ -4,7 +4,7 @@ A small personal tracker for health, habits, streaks, money and travel. It is on
 
 <img src="docs/daybook.gif" width="420" alt="Daybook filling in yesterday's steps, sleep, weight and workout, then ticking habits and growing a streak. All numbers are sample data.">
 
-*Everything shown is sample data.*
+*Everything shown is sample data, with Health and Apple Health turned on.*
 
 ## What it does
 

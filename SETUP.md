@@ -29,7 +29,7 @@ On the iPhone, open the address in Safari, then Share, **Add to Home Screen**. A
 
 That's the whole setup. Daybook starts with habits only. To add the Health, Money or Travel tab, turn it on in Settings.
 
-To get a newer version, use **Sync fork** on GitHub, or upload the `app` folder to the same address again. Your data stays on your devices.
+To get a newer version, use **Sync fork** on GitHub, or upload the `app` folder to the same address again. Then close Daybook and open it again while online, twice if it still looks the same. Your data and your tabs stay as they were.
 
 ## 2. Save a backup
 
@@ -51,7 +51,7 @@ First, in Daybook, open Settings, then **Advanced settings**, and turn on **Goog
 3. Open **Project Settings** and turn on **Show "appsscript.json" manifest file in editor**. Back in the editor, open `appsscript.json` and replace everything in it with the one from this repo. Save both files.
 4. **Deploy > New deployment > Web app**. Execute as **Me**, access **Anyone**. Approve the permissions.
 5. In Daybook, go back to **Advanced settings** and paste the Web App URL and your key. Tap **Push to Drive**.
-6. Do the same on your other device, and turn on **Sync automatically** on both.
+6. On your other device, turn on **Google Drive** the same way and paste the same URL and key. Then turn on **Sync automatically** on both.
 
 "Anyone" is needed so the phone can reach the script. Your key keeps other people out, so make it long and don't share it. If you edit the script later, use **Manage deployments > Edit > New version**, so the URL stays the same.
 
