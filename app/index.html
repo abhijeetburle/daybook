@@ -178,7 +178,7 @@ th,td{padding:8px 12px 8px 0;border-top:1px solid var(--line)} thead th{border-t
 dialog{border:0;border-radius:26px;background:var(--surface);color:var(--ink);padding:0;width:min(660px,calc(100vw - 24px));max-height:min(88dvh,900px);overflow:auto}
 dialog::backdrop{background:rgb(20 20 19/.55)}
 dialog>header{position:sticky;top:0;background:var(--surface);display:flex;align-items:center;padding:12px 12px 8px 20px;z-index:1} dialog h2{font-size:21px}
-dialog .body{padding:4px 20px 24px;display:grid;gap:28px} dialog section{display:grid;gap:12px} dialog h3{font-size:16px;font-weight:700} dialog .body,dialog section{grid-template-columns:minmax(0,1fr)}
+dialog .body{padding:4px 20px 24px;display:grid;gap:28px} dialog section{display:grid;gap:12px} dialog h3{font-size:16px;font-weight:700} dialog .body,dialog section,.opt{grid-template-columns:minmax(0,1fr)} .opt{display:grid;gap:12px}
 pre{margin:0;background:var(--sunken);border:1px solid var(--line);border-radius:14px;padding:12px;overflow:auto;max-height:260px;font:12.5px/1.5 ui-monospace,Menlo,monospace}
 ol{margin:0;padding-left:22px;display:grid;gap:6px}
 #cardList li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)} #cardList li:first-child{border:0} #cardList .grow{flex:1;min-width:0} #cardList .t{font-weight:600}
@@ -363,11 +363,15 @@ ol{margin:0;padding-left:22px;display:grid;gap:6px}
   <header><h2 id="setTitle">Settings</h2><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
   <div class="body">
     <section><h3>Backup</h3>
-      <p class="muted">Everything is saved on this device as you go. Keep a copy somewhere else too.</p>
-      <div class="row"><button class="btn" id="exportBtn">Export JSON</button><button class="btn" id="importBtn">Import JSON</button><button class="btn" id="csvBtn2">Export finance CSV</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+      <p class="muted">There's nothing to set up. Everything is saved on this device as you go, so save a copy somewhere else now and then.</p>
+      <div class="row"><button class="btn main" id="exportBtn">Save a backup</button><button class="btn" id="importBtn">Restore a backup</button><button class="btn" id="csvBtn2">Export finance CSV</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+      <p class="small muted">To keep it in iCloud on an iPhone, tap Save a backup, then Save to Files, and pick iCloud Drive.</p>
+      <p class="small muted" id="bStatus" role="status"></p>
     </section>
     <section><h3>Google Drive</h3>
-      <p class="muted">Optional. Connects your phone and Mac, and receives Apple Health data.</p>
+      <p class="muted">Optional. Keeps your phone and Mac in step through your own Drive. It takes a few minutes to set up.</p>
+      <label class="check"><input type="checkbox" id="gOn"><span>Use Google Drive</span></label>
+      <div class="opt" id="gBox" hidden>
       <label class="f">Apps Script Web App URL<input id="gUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"></label>
       <label class="f">Access key (the KEY you chose in Code.gs)<input id="gKey" type="password" autocomplete="off"></label>
       <div class="row"><button class="btn main" id="pushBtn">Push to Drive</button><button class="btn" id="pullBtn">Pull from Drive</button></div>
@@ -378,12 +382,17 @@ ol{margin:0;padding-left:22px;display:grid;gap:6px}
         <p class="small muted" style="margin:0 0 6px">Code.gs</p><pre id="gsCode"></pre><div class="row" style="margin:10px 0 16px"><button class="btn sm" data-copy="gsCode">Copy code</button></div>
         <p class="small muted" style="margin:0 0 6px">appsscript.json</p><pre id="gsPerms"></pre><div class="row" style="margin-top:10px"><button class="btn sm" data-copy="gsPerms">Copy permissions</button></div>
       </details>
+      </div>
     </section>
     <section><h3>Apple Health</h3>
+      <p class="muted">Optional. Fills in steps, sleep, weight and workouts for you. It needs Google Drive, because that's how the data gets here. Without it, log them yourself in the Health tab.</p>
+      <label class="check"><input type="checkbox" id="hOn"><span>Use Apple Health</span></label>
+      <div class="opt" id="hBox" hidden>
       <p class="muted">A shortcut on your iPhone reads steps, sleep and weight from Apple Health, including what Garmin Connect or Fitbit writes there, and saves it to your Drive. A second one does the same for workouts. SETUP.md has the steps.</p>
       <p>Anything you type in yourself is never overwritten.</p>
       <div class="row"><button class="btn" id="healthPull">Check for health data</button></div>
       <p class="small muted" id="hStatus" role="status"></p>
+      </div>
     </section>
     <section><h3>Cards for foreign spending</h3><p class="muted">The markup is added when you pay in another currency.</p><ul class="list" id="cardList"></ul></section>
   </div>
@@ -526,11 +535,13 @@ function load(){
   try{S=clean(JSON.parse(localStorage.getItem(STORE)))}catch(e){
     const raw=localStorage.getItem(STORE); if(raw&&raw!=='null')localStorage.setItem(PREV+'.unreadable',raw); S=seed(); }
   try{C=JSON.parse(localStorage.getItem(CONF))||{}}catch(e){C={}}
+  /* Drive and Apple Health are off until someone turns them on. Anyone who connected them before these switches existed keeps them. */
+  C.driveOn??=!!C.url;C.healthOn??=C.driveOn&&(!!C.healthSince||Object.values(S.health).some(h=>Object.values(h.src).includes('sync')||h.workouts.some(w=>w.src==='sync')));
 }
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(S));return true}catch(e){toast("Couldn't save: this browser's storage is full or blocked. Export a backup now.");return false}}
 function saveConf(){try{localStorage.setItem(CONF,JSON.stringify(C))}catch(e){}}
 let autoTimer;
-function save(){const ok=persist();render();if(C.auto&&C.url){clearTimeout(autoTimer);autoTimer=setTimeout(()=>push(true),4000)}return ok}
+function save(){const ok=persist();render();if(C.driveOn&&C.auto&&C.url){clearTimeout(autoTimer);autoTimer=setTimeout(()=>push(true),4000)}return ok}
 function replaceAll(next,msg){try{localStorage.setItem(PREV,JSON.stringify(S))}catch(e){}const old=S;S=next;formDirty=false;save();fillHealth();toast(msg,()=>{S=old;save();fillHealth()})}
 
 /* ---------- Screen state ---------- */
@@ -756,7 +767,7 @@ function drawHealth(){
   $$('#rangeSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.range===range));
   const ds=lastDays(range),labels=ds.map(d=>fmtDay(d)),g=f=>ds.map(d=>H(d)[f]??null);
   const defs=[
-    {id:'cSteps',name:'Steps',color:'--clay',kind:'bar',values:g('steps'),goal:10000,fmt:v=>num(v)+' steps',empty:'No steps in this range. Connect Apple Health in Settings, or log a day below.'},
+    {id:'cSteps',name:'Steps',color:'--clay',kind:'bar',values:g('steps'),goal:10000,fmt:v=>num(v)+' steps',empty:'No steps in this range. Log a day below.'},
     {id:'cSleep',name:'Sleep',color:'--blue',kind:'bar',values:g('sleep'),goal:8,fmt:v=>num(v,1)+' hrs',empty:'No sleep in this range.'},
     {id:'cWeight',name:'Weight',color:'--green',kind:'line',values:g('weight'),fmt:v=>num(v,1)+' kg',empty:'No weigh-ins in this range.'},
     {id:'cWork',name:'Workouts',color:'--clay',kind:'bar',values:ds.map(d=>workoutMin(d)||null),fmt:v=>num(v)+' min',empty:'No workouts in this range.'},
@@ -802,6 +813,9 @@ function drawTravel(){
   $('#tripList').innerHTML=others.length?`<header><h2>Other trips</h2></header>${others.map(x=>`<button class="rw" data-trip="${esc(x.id)}"><span class="dot" style="background:var(--blue)">${svg('<path d="M12 21s-6.500-6-6.500-11a6.500 6.500 0 0 1 13 0c0 5-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/>')}</span><span class="grow"><span class="t">${esc(x.name)}</span><br><span class="small muted">${span(x)}</span></span><span class="muted small" style="padding-right:6px">${x.places.length?plural(x.places.length,'place'):''}</span></button>`).join('')}`:'';
 }
 function drawSettings(){
+  $('#gOn').checked=C.driveOn;$('#gBox').hidden=!C.driveOn;$('#hOn').checked=C.healthOn;$('#hBox').hidden=!C.healthOn;
+  if(C.healthOn&&!C.url)$('#hStatus').textContent='Set up Google Drive above first.';else if($('#hStatus').textContent.startsWith('Set up'))$('#hStatus').textContent='';
+  $('#bStatus').textContent=C.backupAt?`Last backup ${new Date(C.backupAt).toLocaleDateString('en-IN',{dateStyle:'medium'})}`:'No backup saved yet';
   $('#gUrl').value=C.url||'';$('#gKey').value=C.key||'';$('#gAuto').checked=!!C.auto;$('#gStatus').textContent=C.syncedAt?`Last synced ${new Date(C.syncedAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}`:'';drawCards()}
 function drawCards(){$('#cardList').innerHTML=S.cards.map(c=>`<li><span class="grow"><span class="t">${esc(c.name)}</span><br><span class="small muted">${esc(c.method)}</span></span><label class="f" style="width:96px">Markup %<input type="number" inputmode="decimal" step="any" min="0" value="${c.markup}" data-cardmk="${esc(c.id)}"></label><button class="icon" data-delc="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">${X_ICON}</button></li>`).join('')}
 
@@ -836,7 +850,7 @@ async function pullHealth(quiet){
     if(n){save();if(!formDirty)fillHealth();toast(`${plural(n,'health reading')} added from Apple Health`)}
     if(!quiet)$('#hStatus').textContent=n?`${plural(n,'reading')} added.`:batches.length?'Everything from your iPhone is already here.':'Nothing new from your iPhone.'}
   catch(e){if(!quiet)$('#hStatus').textContent=e.message}}
-async function onOpen(){if(!C.url||!navigator.onLine)return;await pullHealth(true);if(C.auto)await push(true)}
+async function onOpen(){if(!C.driveOn||!C.url||!navigator.onLine)return;if(C.healthOn)await pullHealth(true);if(C.auto)await push(true)}
 
 /* ---------- Taps and typing ---------- */
 document.addEventListener('click',e=>{
@@ -916,10 +930,16 @@ pf.onsubmit=e=>{e.preventDefault();const t=openTrip(),name=pf.place.value.trim()
 
 $('#settingsBtn').onclick=()=>{drawSettings();$('#settings').showModal()};
 $('#settings').addEventListener('change',e=>{const t=e.target;if(t.dataset.cardmk){const c=S.cards.find(x=>x.id===t.dataset.cardmk);c.markup=nOr(t.value,0);c.updatedAt=Date.now();save();if(!editing){presetCard();preview()}}
-  if(t.id==='gUrl'){const u=t.value.trim();if(u!==C.url)C.healthSince=0;C.url=u;saveConf()}if(t.id==='gKey'){C.key=t.value;saveConf()}if(t.id==='gAuto'){C.auto=t.checked;saveConf();if(C.auto)push(false)}});
+  if(t.id==='gUrl'){const u=t.value.trim();if(u!==C.url)C.healthSince=0;C.url=u;saveConf()}if(t.id==='gKey'){C.key=t.value;saveConf()}
+  if(t.id==='gOn'){C.driveOn=t.checked;if(!C.driveOn){C.healthOn=false;clearTimeout(autoTimer)}saveConf();drawSettings();onOpen()}
+  if(t.id==='hOn'){C.healthOn=t.checked;if(C.healthOn)C.driveOn=true;saveConf();drawSettings();onOpen()}if(t.id==='gAuto'){C.auto=t.checked;saveConf();if(C.auto)push(false)}});
 async function busy(b,fn){b.disabled=true;try{await fn()}finally{b.disabled=false}}
 $('#pushBtn').onclick=e=>busy(e.target,()=>push(false));$('#pullBtn').onclick=e=>busy(e.target,pull);$('#healthPull').onclick=e=>busy(e.target,()=>pullHealth(false));
-$('#exportBtn').onclick=()=>download(`daybook-${today()}.json`,JSON.stringify(S,null,1),'application/json');
+/* Phones get the share sheet, which can save to iCloud Drive. Everything else downloads the file. */
+$('#exportBtn').onclick=async()=>{const name=`daybook-${today()}.json`,text=JSON.stringify(S,null,1),file=new File([text],name,{type:'application/json'});
+  try{if(navigator.maxTouchPoints>1&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else download(name,text,'application/json')}
+  catch(e){if(e.name==='AbortError')return;download(name,text,'application/json')}
+  C.backupAt=Date.now();saveConf();drawSettings()};
 $('#importBtn').onclick=()=>$('#importFile').click();
 $('#importFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{choose(JSON.parse(await file.text()))}catch(x){toast(x instanceof SyntaxError?"That file isn't valid JSON.":x.message)}};
 $('#gsCode').textContent=$('#gsSource').textContent.trim();$('#gsPerms').textContent=$('#gsManifest').textContent.trim();
