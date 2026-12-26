@@ -4,11 +4,11 @@ A small personal tracker for health, habits, streaks, money and travel. It is on
 
 <img src="docs/daybook.gif" width="420" alt="Daybook filling in yesterday's steps, sleep, weight and workout, then ticking habits and growing a streak. All numbers are sample data.">
 
-*Everything shown is sample data.*
+*Everything shown is sample data, with Health and Apple Health turned on.*
 
 ## What it does
 
-- **Apple Health:** two iPhone Shortcuts send your recent steps, sleep, weight and workouts from Apple Health, including what Garmin or Fitbit writes there.
+- **Health:** steps, sleep, weight, water, workouts and energy, with charts. Log them yourself, or let Apple Health fill most of them in, including what Garmin or Fitbit writes there.
 - **Habits:** daily ticks, and some can tick themselves, such as "10k steps or a workout".
 - **Counters:** count anything you do more than once a day, with an optional target.
 - **Streaks:** days since you gave something up, with milestones. One tap if you slip.
@@ -17,23 +17,26 @@ A small personal tracker for health, habits, streaks, money and travel. It is on
 
 ## Where your data lives
 
-In your browser. If you turn on sync, it is also in your own Google Drive, through a short script that you deploy yourself. There is no Daybook server and no account. The page loads its font from Google Fonts and its chart library from jsDelivr.
+On your device. You can save a backup file whenever you like, for example to iCloud Drive. If you turn on Google Drive sync, your data is also in your own Drive, through a short script that you deploy yourself. There is no Daybook server and no account. The page loads its font from Google Fonts and its chart library from jsDelivr.
 
 ## Set it up
 
 1. **Put it online:** fork this repo and turn on GitHub Pages.
 2. **Install it:** open your address in Safari, then Share > Add to Home Screen.
-3. **Connect Google Drive:** paste `Code.gs` and `appsscript.json` into Google Apps Script, with a passphrase of your own. The script can only open files it created.
-4. **Connect Apple Health:** add the two Shortcuts from `shortcuts/`.
 
-**[SETUP.md](SETUP.md) has every step.** You can stop after step 2 and log things by hand.
+That's all it needs. Daybook starts with habits only, and you can turn on Health, Money and Travel in Settings. Two extras are off too, under Advanced settings:
+
+- **Google Drive:** keeps your devices in step.
+- **Apple Health:** fills in your steps, sleep, weight and workouts. It needs Google Drive.
+
+**[SETUP.md](SETUP.md) has every step.**
 
 Apple Health needs an iPhone. Everything else works in any modern browser.
 
 ## Good to know
 
-- Steps arrive once a day is over, so you see yesterday's total and not a live count.
-- Importing workouts needs the free Actions app, because Shortcuts can't read workouts by itself.
+- With Apple Health on, steps arrive once a day is over, so you see yesterday's total and not a live count.
+- Importing workouts from Apple Health needs the free Actions app, because Shortcuts can't read workouts by itself.
 - Amounts are in Indian rupees, with other currencies converted.
 - This is an early version. If a step doesn't work for you, please open an issue.
 
