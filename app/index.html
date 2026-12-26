@@ -91,7 +91,11 @@ input[type=date]{-webkit-appearance:none;appearance:none}
 .seg input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;min-height:0;padding:0}
 .seg [aria-pressed=true],.seg label:has(:checked){background:var(--ink);color:var(--bg)}
 .seg label:has(:focus-visible){outline:2.5px solid var(--ink);outline-offset:2px}
-.check{display:flex;gap:10px;align-items:center;min-height:44px} .check input{width:20px;height:20px;accent-color:var(--clay)}
+.check{display:flex;gap:14px;align-items:center;justify-content:space-between;min-height:48px;cursor:pointer} .check small{display:block;font-size:13.5px;color:var(--ink2)}
+.check input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:52px;height:32px;margin:0;border-radius:32px;background:var(--cell);border:1px solid var(--line);cursor:pointer;transition:background .18s}
+.check input::after{content:"";position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(20 20 19/.35);transition:transform .18s}
+.check input:checked{background:var(--green);border-color:transparent} .check input:checked::after{transform:translateX(20px)}
+.check input:focus-visible{outline:2.5px solid var(--ink);outline-offset:2px}
 .fx{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:18px;padding:14px}
 .preview strong{display:block;font-size:22px;font-weight:700}
 
@@ -363,41 +367,36 @@ ol{margin:0;padding-left:22px;display:grid;gap:6px}
 <dialog id="settings" aria-labelledby="setTitle">
   <header><h2 id="setTitle">Settings</h2><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
   <div class="body">
-    <section><h3>What you track</h3>
-      <p class="muted">Habits are always on. Add the tabs you want. Turning one off hides it and keeps its data.</p>
-      <label class="check"><input type="checkbox" data-tab="health"><span>Health: steps, sleep, weight, workouts</span></label>
-      <label class="check"><input type="checkbox" data-tab="money"><span>Money: income, expense, investment</span></label>
-      <label class="check"><input type="checkbox" data-tab="travel"><span>Travel: trips and places</span></label>
-    </section>
+    <section><h3>Tabs</h3><div>
+      <label class="check"><span>Health</span><input type="checkbox" role="switch" data-tab="health"></label>
+      <label class="check"><span>Money</span><input type="checkbox" role="switch" data-tab="money"></label>
+      <label class="check"><span>Travel</span><input type="checkbox" role="switch" data-tab="travel"></label>
+    </div></section>
     <section><h3>Backup</h3>
-      <p class="muted">There's nothing to set up. Everything is saved on this device as you go, so save a copy somewhere else now and then.</p>
-      <div class="row"><button class="btn main" id="exportBtn">Save a backup</button><button class="btn" id="importBtn">Restore a backup</button><button class="btn" id="csvBtn2">Export finance CSV</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
-      <p class="small muted">To keep it in iCloud on an iPhone, tap Save a backup, then Save to Files, and pick iCloud Drive.</p>
+      <p class="muted">Everything is saved on your device. Keep a copy elsewhere too. On an iPhone, choose Save to Files, then iCloud Drive.</p>
+      <div class="row"><button class="btn main" id="exportBtn">Save a backup</button><button class="btn" id="importBtn">Restore a backup</button><button class="btn" id="csvBtn2">Export CSV</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
       <p class="small muted" id="bStatus" role="status"></p>
     </section>
-    <details id="advanced"><summary><h3>Advanced settings</h3><span class="small muted">Google Drive sync and Apple Health</span></summary><div class="opt">
-    <section><h3>Google Drive</h3>
-      <p class="muted">Optional. Keeps your phone and Mac in step through your own Drive. It takes a few minutes to set up.</p>
-      <label class="check"><input type="checkbox" id="gOn"><span>Use Google Drive</span></label>
+    <details id="advanced"><summary><h3>Advanced settings</h3></summary><div class="opt">
+    <section>
+      <label class="check"><span><strong>Google Drive</strong><small>Syncs your phone and Mac</small></span><input type="checkbox" role="switch" id="gOn"></label>
       <div class="opt" id="gBox" hidden>
-      <label class="f">Apps Script Web App URL<input id="gUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"></label>
-      <label class="f">Access key (the KEY you chose in Code.gs)<input id="gKey" type="password" autocomplete="off"></label>
+      <label class="f">Web App URL<input id="gUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"></label>
+      <label class="f">Access key<input id="gKey" type="password" autocomplete="off"></label>
+      <label class="check"><span>Sync automatically</span><input type="checkbox" role="switch" id="gAuto"></label>
       <div class="row"><button class="btn main" id="pushBtn">Push to Drive</button><button class="btn" id="pullBtn">Pull from Drive</button></div>
-      <label class="check"><input type="checkbox" id="gAuto"><span>Sync by itself when I open the app or change something</span></label>
       <p class="small muted" id="gStatus" role="status"></p>
       <details><summary>Set up Google Drive</summary>
-        <ol style="margin:10px 0"><li>Open script.google.com and create a new project.</li><li>Replace everything in Code.gs with the code below, and change KEY to a long passphrase of your own.</li><li>In Project Settings, turn on Show "appsscript.json" manifest file in editor. Back in the editor, open appsscript.json and replace everything in it with the permissions below. Save both files.</li><li>Choose Deploy, New deployment, Web app. Set Execute as to Me and Who has access to Anyone. The key is what keeps other people out.</li><li>Approve the permissions, then paste the Web App URL and your key above. The script can only open files it created itself.</li></ol>
+        <ol style="margin:10px 0"><li>Create a project at script.google.com.</li><li>Replace Code.gs with the code below. Change KEY to a long passphrase of your own.</li><li>In Project Settings, turn on Show "appsscript.json" manifest file in editor. Replace that file with the permissions below, then save both.</li><li>Choose Deploy, New deployment, Web app. Execute as Me, access Anyone. Approve the permissions.</li><li>Paste the Web App URL and your KEY above.</li></ol>
         <p class="small muted" style="margin:0 0 6px">Code.gs</p><pre id="gsCode"></pre><div class="row" style="margin:10px 0 16px"><button class="btn sm" data-copy="gsCode">Copy code</button></div>
         <p class="small muted" style="margin:0 0 6px">appsscript.json</p><pre id="gsPerms"></pre><div class="row" style="margin-top:10px"><button class="btn sm" data-copy="gsPerms">Copy permissions</button></div>
       </details>
       </div>
     </section>
-    <section><h3>Apple Health</h3>
-      <p class="muted">Optional. Fills in steps, sleep, weight and workouts for you. It needs Google Drive, because that's how the data gets here. Without it, log them yourself in the Health tab.</p>
-      <label class="check"><input type="checkbox" id="hOn"><span>Use Apple Health</span></label>
+    <section>
+      <label class="check"><span><strong>Apple Health</strong><small>Needs Google Drive</small></span><input type="checkbox" role="switch" id="hOn"></label>
       <div class="opt" id="hBox" hidden>
-      <p class="muted">A shortcut on your iPhone reads steps, sleep and weight from Apple Health, including what Garmin Connect or Fitbit writes there, and saves it to your Drive. A second one does the same for workouts. SETUP.md has the steps.</p>
-      <p>Anything you type in yourself is never overwritten.</p>
+      <p class="small muted">Add the iPhone shortcuts as SETUP.md shows. What you type in yourself is never replaced.</p>
       <div class="row"><button class="btn" id="healthPull">Check for health data</button></div>
       <p class="small muted" id="hStatus" role="status"></p>
       </div>
@@ -539,11 +538,14 @@ function merge(a,b){
 }
 let S,C;
 function load(){
+  let known=false;try{known=!!localStorage.getItem(STORE)}catch(e){}
   try{const was=localStorage.getItem(STORE);if(was&&!was.includes('"trips"')&&!localStorage.getItem('daybook.before-v2'))localStorage.setItem('daybook.before-v2',was)}catch(e){}
   try{S=clean(JSON.parse(localStorage.getItem(STORE)))}catch(e){
     const raw=localStorage.getItem(STORE); if(raw&&raw!=='null')localStorage.setItem(PREV+'.unreadable',raw); S=seed(); }
   try{C=JSON.parse(localStorage.getItem(CONF))||{}}catch(e){C={}}
   /* Drive and Apple Health are off until someone turns them on. Anyone who connected them before these switches existed keeps them. */
+  /* Anyone who used Daybook before tabs could be switched off keeps all of them. New users start with habits. */
+  if(!C.tabs){C.tabs=known?{health:true,money:true,travel:true}:{};saveConf()}
   C.driveOn??=!!C.url;C.healthOn??=C.driveOn&&(!!C.healthSince||Object.values(S.health).some(h=>Object.values(h.src).includes('sync')||h.workouts.some(w=>w.src==='sync')));
 }
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(S));return true}catch(e){toast("Couldn't save: this browser's storage is full or blocked. Export a backup now.");return false}}
@@ -725,7 +727,7 @@ function svgH(o){const m=Math.max(...o.values),rh=28;let s='';o.values.forEach((
 
 /* ---------- Drawing the page ---------- */
 const VIEWS=['today','health','habits','money','travel'];
-/* Health, Money and Travel are off until someone turns them on, or already has data there, such as after restoring a backup. Water alone doesn't count: it belongs to the water habit. */
+/* For new users, Health, Money and Travel are off until turned on, or until there is data there, such as after restoring a backup. Water alone doesn't count: it belongs to the water habit. */
 const HAS={health:()=>C.healthOn||Object.values(S.health).some(h=>h.workouts.length||['weight','sleep','steps','energy'].some(f=>h[f]!==undefined)),money:()=>S.entries.length>0,travel:()=>S.trips.length>0};
 const shows=v=>!HAS[v]||!!C.tabs?.[v];
 function checkTabs(){let found=false;for(const v in HAS)if(C.tabs?.[v]===undefined&&HAS[v]()){(C.tabs??={})[v]=true;found=true}if(found)saveConf();

@@ -44,14 +44,14 @@ This isn't automatic, because a web app can't write to iCloud by itself. For aut
 
 ## 3. Google Drive (optional)
 
-First, in Daybook, open Settings, then **Advanced settings**, and turn on **Use Google Drive**. The two files to copy are there too.
+First, in Daybook, open Settings, then **Advanced settings**, and turn on **Google Drive**. The two files to copy are there too.
 
 1. Go to script.google.com and create a project.
 2. Replace everything in the editor with `Code.gs`. Change `KEY` to a long passphrase of your own, there in the editor and not in your fork.
 3. Open **Project Settings** and turn on **Show "appsscript.json" manifest file in editor**. Back in the editor, open `appsscript.json` and replace everything in it with the one from this repo. Save both files.
 4. **Deploy > New deployment > Web app**. Execute as **Me**, access **Anyone**. Approve the permissions.
-5. In Daybook, open Settings and paste the Web App URL and your key. Tap **Push to Drive**.
-6. Do the same on your other device, and turn on **Sync by itself** on both.
+5. In Daybook, go back to **Advanced settings** and paste the Web App URL and your key. Tap **Push to Drive**.
+6. Do the same on your other device, and turn on **Sync automatically** on both.
 
 "Anyone" is needed so the phone can reach the script. Your key keeps other people out, so make it long and don't share it. If you edit the script later, use **Manage deployments > Edit > New version**, so the URL stays the same.
 
@@ -67,7 +67,7 @@ Push merges what is already in Drive first, so one device can't wipe out the oth
 
 ## 4. Apple Health (optional)
 
-Do step 3 first, then turn on **Use Apple Health** under **Advanced settings**. It needs Google Drive: the shortcuts save to your Drive, and Daybook picks the data up when you open it.
+Do step 3 first, then turn on **Apple Health** under **Advanced settings**. It needs Google Drive: the shortcuts save to your Drive, and Daybook picks the data up when you open it.
 
 **Get your watch's data into Apple Health**
 
