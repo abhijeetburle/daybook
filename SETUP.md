@@ -35,10 +35,10 @@ To get a newer version, use **Sync fork** on GitHub, or upload the `app` folder 
 
 Your data is only on your device, so save a copy now and then:
 
-1. In Daybook, open Settings and tap **Save a backup**.
+1. In Daybook, open Settings and tap **Save Backup**.
 2. On an iPhone, choose **Save to Files**, then **iCloud Drive**. On a computer, the file goes to your downloads.
 
-To bring it back, or to move to another device, tap **Restore a backup** and pick the file.
+To bring it back, or to move to another device, tap **Restore Backup** and pick the file.
 
 This isn't automatic, because a web app can't write to iCloud by itself. For automatic sync, use Google Drive.
 
