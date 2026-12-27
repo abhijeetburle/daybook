@@ -1,15 +1,19 @@
 # Setting up Daybook
 
-| File | What it is |
+**Only step 1 is needed.** After it, Daybook works by itself and keeps everything on your device, with no account.
+
+| Step | Do you need it? |
 |---|---|
-| `app/` | The app. `index.html` is all of it; the other four files make it installable and work offline. |
-| `Code.gs` | The script that saves your data to your Google Drive. |
-| `appsscript.json` | The script's permissions. It limits the script to files it created itself. |
-| `shortcuts/` | Two iPhone shortcuts for Apple Health, and the script that built them. |
+| 1. Put it on your phone | Yes |
+| 2. Save a backup, to iCloud if you like | Recommended, nothing to set up |
+| 3. Google Drive sync | Only to keep two devices in step |
+| 4. Apple Health | Only to have steps, sleep, weight and workouts filled in for you |
 
-To look around first, download the repo and open `app/index.html` on your computer. The steps below add your phone, Google Drive and Apple Health. Each part works without the ones after it.
+Steps 3 and 4 are off until you turn them on, in Settings under **Advanced settings**.
 
-## 1. Put the app online (needed for the iPhone)
+To look around first, download the repo and open `app/index.html` on your computer.
+
+## 1. Put it on your phone
 
 An iPhone only installs web apps from an `https://` address. GitHub Pages is free and needs nothing installed:
 
@@ -19,20 +23,35 @@ An iPhone only installs web apps from an `https://` address. GitHub Pages is fre
 
 Any other static host works too, such as Netlify Drop or Cloudflare Pages. There, upload just the `app` folder.
 
-What you log is saved in your browser, not in these files, so your copy of the site holds none of your data. **Never commit your real `KEY`, exported backups or statements to a public fork.**
+What you log is saved in your browser, not in these files, so your copy of the site holds none of your data. **Never commit backups, statements or your Google Drive `KEY` to a public fork.**
 
-On the iPhone, open the address in Safari, then Share, **Add to Home Screen**. Always use that icon: the installed app and Safari keep separate data. Use the same address on your Mac.
+On the iPhone, open the address in Safari, then Share, **Add to Home Screen**. Always use that icon: the installed app and Safari keep separate data, and Safari can clear a website's data if you don't open it for a week.
 
-To get a newer version, use **Sync fork** on GitHub, or upload the `app` folder to the same address again. Your data stays on your devices.
+That's the whole setup. Daybook starts with habits only. To add the Health, Money or Travel tab, turn it on in Settings.
 
-## 2. Google Drive
+To get a newer version, use **Sync fork** on GitHub, or upload the `app` folder to the same address again. Then close Daybook and open it again while online, twice if it still looks the same. Your data and your tabs stay as they were.
+
+## 2. Save a backup
+
+Your data is only on your device, so save a copy now and then:
+
+1. In Daybook, open Settings and tap **Save Backup**.
+2. On an iPhone, choose **Save to Files**, then **iCloud Drive**. On a computer, the file goes to your downloads.
+
+To bring it back, or to move to another device, tap **Restore Backup** and pick the file.
+
+This isn't automatic, because a web app can't write to iCloud by itself. For automatic sync, use Google Drive.
+
+## 3. Google Drive (optional)
+
+First, in Daybook, open Settings, then **Advanced settings**, and turn on **Google Drive**. The two files to copy are there too.
 
 1. Go to script.google.com and create a project.
 2. Replace everything in the editor with `Code.gs`. Change `KEY` to a long passphrase of your own, there in the editor and not in your fork.
 3. Open **Project Settings** and turn on **Show "appsscript.json" manifest file in editor**. Back in the editor, open `appsscript.json` and replace everything in it with the one from this repo. Save both files.
 4. **Deploy > New deployment > Web app**. Execute as **Me**, access **Anyone**. Approve the permissions.
-5. In Daybook, open Settings and paste the Web App URL and your key. Tap **Push to Drive**.
-6. Do the same on your other device, and turn on **Sync by itself** on both.
+5. In Daybook, go back to **Advanced settings** and paste the Web App URL and your key. Tap **Push to Drive**.
+6. On your other device, turn on **Google Drive** the same way and paste the same URL and key. Then turn on **Sync automatically** on both.
 
 "Anyone" is needed so the phone can reach the script. Your key keeps other people out, so make it long and don't share it. If you edit the script later, use **Manage deployments > Edit > New version**, so the URL stays the same.
 
@@ -41,14 +60,14 @@ Push merges what is already in Drive first, so one device can't wipe out the oth
 **What the script can reach**
 
 - Google asks you to approve two things: files the script itself creates, and connecting to an outside service. It needs the second to read its own files back, and `appsscript.json` limits it to Google Drive's address.
-- It can't open anything else in your Drive. Don't skip step 3: that file is what sets the limit.
+- It can't open anything else in your Drive. Don't skip the `appsscript.json` step: that file is what sets the limit.
 - Your data is in two files in My Drive, `dashboard_backup.json` and `dashboard_health.json`. You can move them to a folder, but don't rename them.
 
 **If you set this up before 24 December 2026:** replace both files, then use **Manage deployments > Edit > New version** and approve the new permissions. Then push from each device. If Google doesn't let the script see the old files, it starts new ones.
 
-## 3. Apple Health
+## 4. Apple Health (optional)
 
-Do step 2 first: the shortcuts save to your Drive, and Daybook picks the data up when you open it.
+Do step 3 first, then turn on **Apple Health** under **Advanced settings**. It needs Google Drive: the shortcuts save to your Drive, and Daybook picks the data up when you open it.
 
 **Get your watch's data into Apple Health**
 
@@ -87,4 +106,13 @@ Avoid the Time of Day trigger. iOS locks Health data while the phone is locked, 
 
 - **"No health samples found":** Apple Health has none of that kind. If you never record weight, delete the Weight part at the end of the shortcut.
 - **"Daybook didn't save your health data":** the URL or key in the shortcut is wrong.
-- **Shortcut worked but nothing shows:** open Settings in Daybook and tap **Check for health data**.
+- **Shortcut worked but nothing shows:** in Daybook, open Settings, then **Advanced settings**, and tap **Check for health data**.
+
+## What the files are
+
+| File | What it is |
+|---|---|
+| `app/` | The app. `index.html` is all of it; the other four files make it installable and work offline. |
+| `Code.gs` | The script that saves your data to your Google Drive. |
+| `appsscript.json` | The script's permissions. It limits the script to files it created itself. |
+| `shortcuts/` | Two iPhone shortcuts for Apple Health, and the script that built them. |
