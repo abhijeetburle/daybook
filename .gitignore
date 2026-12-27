@@ -5,6 +5,7 @@ samples/
 # Exported personal data
 dashboard_*.json
 daybook*.json
+mytecho*.json
 *.csv
 
 # System files

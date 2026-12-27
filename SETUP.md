@@ -1,6 +1,6 @@
-# Setting up Daybook
+# Setting up My Techō
 
-**Only step 1 is needed.** After it, Daybook works by itself and keeps everything on your device, with no account.
+**Only step 1 is needed.** After it, My Techō works by itself and keeps everything on your device, with no account.
 
 | Step | Do you need it? |
 |---|---|
@@ -27,15 +27,15 @@ What you log is saved in your browser, not in these files, so your copy of the s
 
 On the iPhone, open the address in Safari, then Share, **Add to Home Screen**. Always use that icon: the installed app and Safari keep separate data, and Safari can clear a website's data if you don't open it for a week.
 
-That's the whole setup. Daybook starts with habits only. To add the Health, Money or Travel tab, turn it on in Settings.
+That's the whole setup. My Techō starts with habits only. To add the Health, Money or Travel tab, turn it on in Settings.
 
-To get a newer version, use **Sync fork** on GitHub, or upload the `app` folder to the same address again. Then close Daybook and open it again while online, twice if it still looks the same. Your data and your tabs stay as they were.
+To get a newer version, use **Sync fork** on GitHub, or upload the `app` folder to the same address again. Then close My Techō and open it again while online, twice if it still looks the same. Your data and your tabs stay as they were.
 
 ## 2. Save a backup
 
 Your data is only on your device, so save a copy now and then:
 
-1. In Daybook, open Settings and tap **Save Backup**.
+1. In My Techō, open Settings and tap **Save Backup**.
 2. On an iPhone, choose **Save to Files**, then **iCloud Drive**. On a computer, the file goes to your downloads.
 
 To bring it back, or to move to another device, tap **Restore Backup** and pick the file.
@@ -44,13 +44,13 @@ This isn't automatic, because a web app can't write to iCloud by itself. For aut
 
 ## 3. Google Drive (optional)
 
-First, in Daybook, open Settings, then **Advanced settings**, and turn on **Google Drive**. The two files to copy are there too.
+First, in My Techō, open Settings, then **Advanced settings**, and turn on **Google Drive**. The two files to copy are there too.
 
 1. Go to script.google.com and create a project.
 2. Replace everything in the editor with `Code.gs`. Change `KEY` to a long passphrase of your own, there in the editor and not in your fork.
 3. Open **Project Settings** and turn on **Show "appsscript.json" manifest file in editor**. Back in the editor, open `appsscript.json` and replace everything in it with the one from this repo. Save both files.
 4. **Deploy > New deployment > Web app**. Execute as **Me**, access **Anyone**. Approve the permissions.
-5. In Daybook, go back to **Advanced settings** and paste the Web App URL and your key. Tap **Push to Drive**.
+5. In My Techō, go back to **Advanced settings** and paste the Web App URL and your key. Tap **Push to Drive**.
 6. On your other device, turn on **Google Drive** the same way and paste the same URL and key. Then turn on **Sync automatically** on both.
 
 "Anyone" is needed so the phone can reach the script. Your key keeps other people out, so make it long and don't share it. If you edit the script later, use **Manage deployments > Edit > New version**, so the URL stays the same.
@@ -67,7 +67,7 @@ Push merges what is already in Drive first, so one device can't wipe out the oth
 
 ## 4. Apple Health (optional)
 
-Do step 3 first, then turn on **Apple Health** under **Advanced settings**. It needs Google Drive: the shortcuts save to your Drive, and Daybook picks the data up when you open it.
+Do step 3 first, then turn on **Apple Health** under **Advanced settings**. It needs Google Drive: the shortcuts save to your Drive, and My Techō picks the data up when you open it.
 
 **Get your watch's data into Apple Health**
 
@@ -76,7 +76,7 @@ Do step 3 first, then turn on **Apple Health** under **Advanced settings**. It n
 
 **Add the shortcuts**
 
-The `shortcuts` folder should hold `Daybook Health.shortcut` and `Daybook Workouts.shortcut` (Finder may hide the `.shortcut` ending). If either is missing, open Terminal on your Mac, go to the project folder and run this to create both again:
+The shortcuts still carry the app's earlier name, Daybook. The `shortcuts` folder should hold `Daybook Health.shortcut` and `Daybook Workouts.shortcut` (Finder may hide the `.shortcut` ending). If either is missing, open Terminal on your Mac, go to the project folder and run this to create both again:
 
 ```bash
 python3 shortcuts/build_shortcuts.py
@@ -97,7 +97,7 @@ Avoid the Time of Day trigger. iOS locks Health data while the phone is locked, 
 
 **How the numbers work**
 
-- **Steps** are saved for finished days only. Your phone and watch both count, so Daybook uses whichever counted more that day and never adds them together.
+- **Steps** are saved for finished days only. Your phone and watch both count, so My Techō uses whichever counted more that day and never adds them together.
 - **Sleep** counts towards the day you woke up. Time awake is left out.
 - Each run looks back over several days, so a missed day usually fills itself in.
 - Anything you typed in yourself is never replaced.
@@ -106,7 +106,7 @@ Avoid the Time of Day trigger. iOS locks Health data while the phone is locked, 
 
 - **"No health samples found":** Apple Health has none of that kind. If you never record weight, delete the Weight part at the end of the shortcut.
 - **"Daybook didn't save your health data":** the URL or key in the shortcut is wrong.
-- **Shortcut worked but nothing shows:** in Daybook, open Settings, then **Advanced settings**, and tap **Check for health data**.
+- **Shortcut worked but nothing shows:** in My Techō, open Settings, then **Advanced settings**, and tap **Check for health data**.
 
 ## What the files are
 
