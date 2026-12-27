@@ -2,9 +2,9 @@
 
 A small personal tracker for health, habits, streaks, money and travel. It is one web page that installs on your phone and works offline.
 
-<img src="docs/daybook.gif" width="420" alt="My Techō filling in yesterday's steps, sleep, weight and workout, then ticking habits and growing a streak. All numbers are sample data.">
+<img src="docs/mytecho.gif" width="380" alt="A new user opens mytecho.netlify.app in Safari, adds My Techō to the Home Screen and opens it. They add 40 trainer sessions and mark one, start a streak, count stretch breaks, tick a new habit, save and restore a backup, then turn on Money and Travel to log the trainer payment and a trip.">
 
-*Everything shown is sample data, with Health and Apple Health turned on. It was recorded when the app was called Daybook.*
+*Everything shown is sample data. Safari, the Home Screen and the Files screens are simplified drawings, so yours will look a little different.*
 
 ## What it does
 
