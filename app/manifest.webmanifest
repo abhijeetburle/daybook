@@ -1,6 +1,6 @@
 {
-  "name": "Daybook",
-  "short_name": "Daybook",
+  "name": "My Techō",
+  "short_name": "My Techō",
   "description": "Health, habits, money and travel in one place.",
   "start_url": "./index.html",
   "scope": "./",

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Daybook</title>
+<title>My Techō</title>
 <meta name="description" content="Health, habits, money and travel in one place.">
 <meta name="theme-color" content="#FAF9F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Daybook">
+<meta name="apple-mobile-web-app-title" content="My Techō">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -217,7 +217,7 @@ ol{margin:0;padding-left:22px;display:grid;gap:6px}
 <body>
 <div class="wrap">
 <div class="top">
-  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="var(--cell)" stroke-width="6"/><circle cx="16" cy="16" r="12" fill="none" stroke="var(--clay)" stroke-width="6" stroke-linecap="round" stroke-dasharray="54 76" transform="rotate(-90 16 16)"/></svg>Daybook</div>
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="var(--cell)" stroke-width="6"/><circle cx="16" cy="16" r="12" fill="none" stroke="var(--clay)" stroke-width="6" stroke-linecap="round" stroke-dasharray="54 76" transform="rotate(-90 16 16)"/></svg>My Techō</div>
   <span class="spacer"></span>
   <nav class="tabs" aria-label="Sections">
     <button data-go="today"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5h-5v5H4z"/></svg>Today</button>
@@ -499,7 +499,7 @@ const isDay=s=>/^\d{4}-\d\d-\d\d$/.test(s);
 const safeKey=k=>!['__proto__','constructor','prototype'].includes(k);
 /* Every load, import and pull goes through here, so odd files can't break the page. */
 function clean(x){
-  if(!isObj(x)||!(Array.isArray(x.entries)||isObj(x.health)||Array.isArray(x.habits)))throw new Error("This isn't a Daybook backup.");
+  if(!isObj(x)||!(Array.isArray(x.entries)||isObj(x.health)||Array.isArray(x.habits)))throw new Error("This isn't a My Techō backup.");
   const o={v:1,health:{},entries:[],checks:{},counts:{},rates:{},deleted:{},cards:[],habits:[],trips:[]};
   for(const[d,h]of Object.entries(x.health||{})){ if(!isDay(d)||!isObj(h))continue;
     const n={at:{},src:{},workouts:[]};
@@ -545,7 +545,7 @@ function load(){
     const raw=localStorage.getItem(STORE); if(raw&&raw!=='null')localStorage.setItem(PREV+'.unreadable',raw); S=seed(); }
   try{C=JSON.parse(localStorage.getItem(CONF))||{}}catch(e){C={}}
   /* Drive and Apple Health are off until someone turns them on. Anyone who connected them before these switches existed keeps them. */
-  /* Anyone who used Daybook before tabs could be switched off keeps all of them. New users start with habits. */
+  /* Anyone who used My Techō before tabs could be switched off keeps all of them. New users start with habits. */
   if(!C.tabs){C.tabs=known?{health:true,money:true,travel:true}:{};saveConf()}
   C.driveOn??=!!C.url;C.healthOn??=C.driveOn&&(!!C.healthSince||Object.values(S.health).some(h=>Object.values(h.src).includes('sync')||h.workouts.some(w=>w.src==='sync')));
 }
@@ -844,7 +844,7 @@ function csv(){
   const q=v=>{let s=String(v??'');if(typeof v==='string'&&/^[=+\-@\t]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
   const rows=[...S.entries].sort((a,b)=>a.date.localeCompare(b.date)).map(e=>[e.date,e.type,e.note,e.inr,e.amount,e.currency,e.card,e.method,e.rate,e.markup,r2(e.amount*e.rate*e.markup/100),e.category,e.id]);
   return '\uFEFF'+[['Date','Type','Note','Amount INR','Original Amount','Currency','Card/Account','Payment Method','FX Rate to INR','FX Markup %','Markup INR','Category','ID'],...rows].map(r=>r.map(q).join(',')).join('\r\n')}
-const saveCsv=()=>S.entries.length?download(`daybook-finance-${today()}.csv`,csv(),'text/csv'):toast('There are no entries to export yet.');
+const saveCsv=()=>S.entries.length?download(`mytecho-finance-${today()}.csv`,csv(),'text/csv'):toast('There are no entries to export yet.');
 function choose(data){const n=clean(data);$('#chInfo').textContent=`It has ${plural(n.entries.length,'finance entry')}, ${plural(Object.keys(n.health).length,'health day')}, ${plural(n.habits.length,'habit')} and ${plural(n.trips.length,'trip')}.`;
   $('#chMerge').onclick=()=>{$('#choose').close();replaceAll(merge(S,n),'Merged')};$('#chOver').onclick=()=>{$('#choose').close();replaceAll(n,'Overwritten')};$('#choose').showModal()}
 
@@ -954,7 +954,7 @@ $('#settings').addEventListener('change',e=>{const t=e.target;if(t.dataset.tab){
 async function busy(b,fn){b.disabled=true;try{await fn()}finally{b.disabled=false}}
 $('#pushBtn').onclick=e=>busy(e.target,()=>push(false));$('#pullBtn').onclick=e=>busy(e.target,pull);$('#healthPull').onclick=e=>busy(e.target,()=>pullHealth(false));
 /* Phones get the share sheet, which can save to iCloud Drive. Everything else downloads the file. */
-$('#exportBtn').onclick=async()=>{const name=`daybook-${today()}.json`,text=JSON.stringify(S,null,1),file=new File([text],name,{type:'application/json'});
+$('#exportBtn').onclick=async()=>{const name=`mytecho-${today()}.json`,text=JSON.stringify(S,null,1),file=new File([text],name,{type:'application/json'});
   try{if(navigator.maxTouchPoints>1&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else download(name,text,'application/json')}
   catch(e){if(e.name==='AbortError')return;download(name,text,'application/json')}
   C.backupAt=Date.now();saveConf();drawSettings()};

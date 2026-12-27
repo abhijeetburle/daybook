@@ -1,5 +1,5 @@
-// Keeps Daybook working offline. Your data is not handled here: it stays in localStorage.
-const CACHE = 'daybook-3';
+// Keeps My Techō working offline. Your data is not handled here: it stays in localStorage.
+const CACHE = 'mytecho-1';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 const CDN = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 

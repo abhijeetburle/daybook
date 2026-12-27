@@ -1,10 +1,10 @@
-# Daybook
+# My Techō
 
 A small personal tracker for health, habits, streaks, money and travel. It is one web page that installs on your phone and works offline.
 
-<img src="docs/daybook.gif" width="420" alt="Daybook filling in yesterday's steps, sleep, weight and workout, then ticking habits and growing a streak. All numbers are sample data.">
+<img src="docs/daybook.gif" width="420" alt="My Techō filling in yesterday's steps, sleep, weight and workout, then ticking habits and growing a streak. All numbers are sample data.">
 
-*Everything shown is sample data, with Health and Apple Health turned on.*
+*Everything shown is sample data, with Health and Apple Health turned on. It was recorded when the app was called Daybook.*
 
 ## What it does
 
@@ -17,14 +17,14 @@ A small personal tracker for health, habits, streaks, money and travel. It is on
 
 ## Where your data lives
 
-On your device. You can save a backup file whenever you like, for example to iCloud Drive. If you turn on Google Drive sync, your data is also in your own Drive, through a short script that you deploy yourself. There is no Daybook server and no account. The page loads its font from Google Fonts and its chart library from jsDelivr.
+On your device. You can save a backup file whenever you like, for example to iCloud Drive. If you turn on Google Drive sync, your data is also in your own Drive, through a short script that you deploy yourself. There is no My Techō server and no account. The page loads its font from Google Fonts and its chart library from jsDelivr.
 
 ## Set it up
 
 1. **Put it online:** fork this repo and turn on GitHub Pages.
 2. **Install it:** open your address in Safari, then Share > Add to Home Screen.
 
-That's all it needs. Daybook starts with habits only, and you can turn on Health, Money and Travel in Settings. Two extras are off too, under Advanced settings:
+That's all it needs. My Techō starts with habits only, and you can turn on Health, Money and Travel in Settings. Two extras are off too, under Advanced settings:
 
 - **Google Drive:** keeps your devices in step.
 - **Apple Health:** fills in your steps, sleep, weight and workouts. It needs Google Drive.
