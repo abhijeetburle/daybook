@@ -5,9 +5,9 @@
 | Step | Do you need it? |
 |---|---|
 | 1. Put it on your phone | Yes |
-| 2. Save a backup, to iCloud if you like | Recommended, nothing to set up |
+| 2. Save a backup | Recommended, nothing to set up |
 | 3. Google Drive sync | Only to keep two devices in step |
-| 4. Apple Health | Only to have steps, sleep, weight and workouts filled in for you |
+| 4. Apple Health | iPhone only, to have steps, sleep, weight and workouts filled in for you |
 
 Steps 3 and 4 are off until you turn them on, in Settings under **Advanced settings**.
 
@@ -15,7 +15,7 @@ To look around first, download the repo and open `app/index.html` on your comput
 
 ## 1. Put it on your phone
 
-An iPhone only installs web apps from an `https://` address. GitHub Pages is free and needs nothing installed:
+Phones only install web apps from an `https://` address. GitHub Pages is free and needs nothing installed:
 
 1. Fork this repo.
 2. In your fork, open **Settings > Pages**. Under Branch, choose `main` and `/ (root)`, then **Save**.
@@ -25,7 +25,9 @@ Any other static host works too, such as Netlify Drop or Cloudflare Pages. There
 
 What you log is saved in your browser, not in these files, so your copy of the site holds none of your data. **Never commit backups, statements or your Google Drive `KEY` to a public fork.**
 
-On the iPhone, open the address in Safari, then Share, **Add to Home Screen**. Always use that icon: the installed app and Safari keep separate data, and Safari can clear a website's data if you don't open it for a week.
+**iPhone:** open the address in Safari, then Share, **Add to Home Screen**. Always use that icon: the installed app and Safari keep separate data, and Safari can clear a website's data if you don't open it for a week.
+
+**Android:** open the address in Chrome, then the **⋮** menu, **Add to Home screen** (or **Install app**). The app shares its data with Chrome, so clearing Chrome's site data clears it too.
 
 That's the whole setup. My Techō starts with habits only. To add the Health, Money or Travel tab, turn it on in Settings.
 
@@ -36,7 +38,7 @@ To get a newer version, use **Sync fork** on GitHub, or upload the `app` folder 
 Your data is only on your device, so save a copy now and then:
 
 1. In My Techō, open Settings and tap **Save Backup**.
-2. On an iPhone, choose **Save to Files**, then **iCloud Drive**. On a computer, the file goes to your downloads.
+2. On an iPhone, choose **Save to Files**, then **iCloud Drive**. On Android or a computer, the file goes to your downloads. On Android, copy it to Google Drive from there, so you still have it if you lose the phone.
 
 To bring it back, or to move to another device, tap **Restore Backup** and pick the file.
 
@@ -65,7 +67,9 @@ Push merges what is already in Drive first, so one device can't wipe out the oth
 
 **If you set this up before 24 December 2026:** replace both files, then use **Manage deployments > Edit > New version** and approve the new permissions. Then push from each device. If Google doesn't let the script see the old files, it starts new ones.
 
-## 4. Apple Health (optional)
+## 4. Apple Health (optional, iPhone only)
+
+On Android, log your health numbers in the Health tab yourself.
 
 Do step 3 first, then turn on **Apple Health** under **Advanced settings**. It needs Google Drive: the shortcuts save to your Drive, and My Techō picks the data up when you open it.
 

@@ -17,12 +17,14 @@ A small personal tracker for health, habits, streaks, money and travel. It is on
 
 ## Where your data lives
 
-On your device. You can save a backup file whenever you like, for example to iCloud Drive. If you turn on Google Drive sync, your data is also in your own Drive, through a short script that you deploy yourself. There is no My Techō server and no account. The page loads its font from Google Fonts and its chart library from jsDelivr.
+On your device. You can save a backup file whenever you like, for example to iCloud Drive or Google Drive. If you turn on Google Drive sync, your data is also in your own Drive, through a short script that you deploy yourself. There is no My Techō server and no account. The page loads its font from Google Fonts and its chart library from jsDelivr.
 
 ## Set it up
 
 1. **Put it online:** fork this repo and turn on GitHub Pages.
-2. **Install it:** open your address in Safari, then Share > Add to Home Screen.
+2. **Install it:**
+   - **iPhone:** open your address in Safari, then Share > Add to Home Screen.
+   - **Android:** open your address in Chrome, then the ⋮ menu > Add to Home screen (or Install app).
 
 That's all it needs. My Techō starts with habits only, and you can turn on Health, Money and Travel in Settings. Two extras are off too, under Advanced settings:
 
